@@ -1,6 +1,6 @@
 // Replace these two with your actual Supabase Project URL and Anon Key
 const SUPABASE_URL = "https://cthoteboynhhcrlizyey.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_jokBTTkFKDbrsYoIAT6G_g_4bupdOr-";
+const SUPABASE_ANON_KEY = "sb_publishable_9TYz63yONQSqWaQ8TmtNfA_WyzZCorw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 function showForm(type) {
