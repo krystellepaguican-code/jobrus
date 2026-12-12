@@ -32,7 +32,7 @@
     <div class="hero-inner center-text">
         <span class="hero-eyebrow">RECRUITMENT OPERATIONS &amp; PLACEMENT CONTROL</span>
         <h1>Admin Administration Dashboard</h1>
-        <p>Add or remove partner companies, upload company photos, set exact slots per position, and review applicant submissions.</p>
+        <p>Add or remove partner companies, upload company photos, set custom slots per position, and review applicant submissions.</p>
     </div>
 </header>
 
@@ -110,12 +110,12 @@
             </div>
         </div>
 
-        <!-- Add New Partner Company Form (With Photo Upload & Per-Position Slots) -->
+        <!-- Add New Partner Company Form (With Photo Upload & Unlimited Per-Position Slots) -->
         <section class="card">
             <div class="card-title-row">
                 <div>
                     <h3>Add New Partner Company</h3>
-                    <p class="subtext" style="margin-bottom: 0;">Upload a company photo directly from your device and set exact slot counts per position (Total max: 20 slots).</p>
+                    <p class="subtext" style="margin-bottom: 0;">Upload a company photo directly from your device and set any number of slots needed per position.</p>
                 </div>
             </div>
 
@@ -123,17 +123,17 @@
                 <div class="form-row-3">
                     <div class="form-group">
                         <label for="newCompanyName">Company Name</label>
-                        <input type="text" id="newCompanyName" placeholder="e.g., Horizon Builders Corp." required>
+                        <input type="text" id="newCompanyName" placeholder="e.g., ER Supermall" required>
                     </div>
 
                     <div class="form-group">
                         <label for="newCompanyIndustry">Industry / Sector</label>
-                        <input type="text" id="newCompanyIndustry" placeholder="e.g., Construction & Engineering" required>
+                        <input type="text" id="newCompanyIndustry" placeholder="e.g., Retail & Mall Operations" required>
                     </div>
 
                     <div class="form-group">
                         <label for="newCompanyLocation">Location / Branch</label>
-                        <input type="text" id="newCompanyLocation" placeholder="e.g., Tagum & Davao" required>
+                        <input type="text" id="newCompanyLocation" placeholder="e.g., Mati City, Davao Oriental" required>
                     </div>
                 </div>
 
@@ -141,18 +141,18 @@
                     <div class="form-group">
                         <label for="newCompanyPhotoFile">Upload Company Photo</label>
                         <input type="file" id="newCompanyPhotoFile" accept="image/*" onchange="previewNewCompanyPhoto(event)" required>
-                        <small class="hint">Choose a JPG/PNG/WEBP image from your device (recommended under 1MB for fast loading).</small>
+                        <small class="hint">Choose a JPG/PNG/WEBP image from your device.</small>
                         <div id="newCompanyPhotoPreviewWrap" class="upload-preview-wrap hidden">
                             <img id="newCompanyPhotoPreview" src="" alt="New company photo preview" class="upload-preview-img">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Positions &amp; Exact Slots Needed (Total Max: 20)</label>
+                        <label>Positions &amp; Slots Needed (No Slot Cap)</label>
                         <div id="newCompanyPositionsContainer" class="pos-builder-list">
                             <div class="pos-builder-row">
-                                <input type="text" class="new-pos-name" placeholder="Position (e.g., Office Staff)" required>
-                                <input type="number" class="new-pos-slots" min="0" max="20" value="4" placeholder="Slots" required>
+                                <input type="text" class="new-pos-name" placeholder="Position (e.g., Cashier)" required>
+                                <input type="number" class="new-pos-slots" min="0" step="1" value="4" placeholder="Slots" required>
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="removeNewPositionRow(this)" title="Remove row">✕</button>
                             </div>
                         </div>
@@ -175,8 +175,8 @@
         <section class="card">
             <div class="card-title-row">
                 <div>
-                    <h3>Partner Company Positions &amp; Slot Manager (Max: 20 Total Slots)</h3>
-                    <p class="subtext">Edit slots for each position (e.g., <strong>4</strong> or <strong>1</strong>) and click <strong>Save Slots</strong>, or remove a partner company using <strong>Delete Company</strong>.</p>
+                    <h3>Partner Company Positions &amp; Slot Manager</h3>
+                    <p class="subtext">Set any slot count per position (e.g., <strong>4</strong> or <strong>1</strong>) and click <strong>Save Slots</strong>, or remove a partner company using <strong>Delete Company</strong>.</p>
                 </div>
             </div>
 
