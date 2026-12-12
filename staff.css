@@ -167,7 +167,7 @@ body {
     margin-bottom: 22px;
 }
 
-/* ==================== STAFF LOGIN ==================== */
+/* ==================== ADMIN LOGIN ==================== */
 .auth-wrapper {
     max-width: 470px;
     margin: 0 auto;
@@ -193,6 +193,18 @@ body {
     display: flex;
     flex-direction: column;
     gap: 14px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
 }
 
 .form-group label {
@@ -224,6 +236,17 @@ input:focus, select:focus, textarea:focus {
 textarea {
     min-height: 78px;
     resize: vertical;
+}
+
+.short-textarea {
+    min-height: 68px;
+}
+
+.hint {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
 }
 
 .password-wrap {
@@ -655,7 +678,7 @@ footer {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .applicant-body {
+    .form-row-3, .applicant-body {
         grid-template-columns: 1fr;
     }
 
@@ -665,7 +688,7 @@ footer {
 }
 
 @media (max-width: 640px) {
-    .company-slots-grid, .filter-row, .stats-grid {
+    .company-slots-grid, .form-row, .filter-row, .stats-grid {
         grid-template-columns: 1fr;
     }
 
