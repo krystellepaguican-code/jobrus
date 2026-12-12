@@ -13,7 +13,7 @@ const assuranceQuotes = [
         author: "— JOB R US Recruitment & Applicant Care Team"
     },
     {
-        text: "\"No more jumping from one office to another with folders in hand. Once you submit your application here, our staff handles all your files and sends updates straight to your dashboard.\"",
+        text: "\"No more jumping from one office to another with folders in hand. Once you submit your application here, our admin handles all your files and sends updates straight to your dashboard.\"",
         author: "— JOB R US Document Facilitation Desk"
     },
     {
@@ -268,10 +268,10 @@ function populateCompanyDropdown() {
 
 function selectCompanyToApply(companyName) {
     const isApplicantLoggedIn = Boolean(localStorage.getItem("jobCurrentUser"));
-    const isStaffLoggedIn = localStorage.getItem("jobStaffLoggedIn") === "true";
+    const isAdminLoggedIn = localStorage.getItem("jobAdminLoggedIn") === "true";
 
-    if (isStaffLoggedIn) {
-        showToast("You are currently signed in as Staff. Logout Staff to apply as a work seeker.", "info");
+    if (isAdminLoggedIn) {
+        showToast("You are currently signed in as Admin. Logout Admin to apply as a work seeker.", "info");
         return;
     }
 
@@ -328,14 +328,19 @@ function handleCompanySelectChange() {
     submitBtn.disabled = slots <= 0;
 }
 
-// ==================== REGISTER & LOGIN ====================
+// ==================== REGISTER & LOGIN (USERNAME-BASED) ====================
 document.getElementById("registerForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
     const name = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const username = document.getElementById("regUsername").value.trim().toLowerCase();
     const password = document.getElementById("regPassword").value;
     const phone = document.getElementById("regPhone").value.trim();
+
+    if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+        showToast("Username must be 3–24 characters using lowercase letters, numbers, or underscores only.", "error");
+        return;
+    }
 
     const strength = checkPasswordStrength();
     if (!strength.hasLower || strength.score < 3) {
@@ -346,24 +351,24 @@ document.getElementById("registerForm").addEventListener("submit", async functio
     const { data: existingUser } = await supabaseClient
         .from("users")
         .select("id")
-        .eq("email", email)
+        .eq("username", username)
         .maybeSingle();
 
     if (existingUser) {
-        showToast("This email address is already registered!", "error");
+        showToast("That username is already taken! Please choose another.", "error");
         return;
     }
 
     const { error } = await supabaseClient
         .from("users")
-        .insert([{ name, email, password, phone }]);
+        .insert([{ name, username, password, phone }]);
 
     if (error) {
         showToast("Registration failed: " + error.message, "error");
         return;
     }
 
-    showToast("Account created successfully! Please sign in.", "success");
+    showToast("Account created successfully! You can now sign in with your username.", "success");
     this.reset();
     checkPasswordStrength();
     showForm("login");
@@ -372,18 +377,18 @@ document.getElementById("registerForm").addEventListener("submit", async functio
 document.getElementById("loginForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
-    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const username = document.getElementById("loginUsername").value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
 
     const { data: user, error } = await supabaseClient
         .from("users")
         .select("*")
-        .eq("email", email)
+        .eq("username", username)
         .eq("password", password)
         .maybeSingle();
 
     if (error || !user) {
-        showToast("Incorrect email or password.", "error");
+        showToast("Incorrect username or password.", "error");
         return;
     }
 
@@ -413,16 +418,15 @@ async function showDashboard() {
     }
 
     document.getElementById("authSection").classList.add("hidden");
-    document.getElementById("staffSessionNotice").classList.add("hidden");
+    document.getElementById("adminSessionNotice").classList.add("hidden");
     document.getElementById("dashboard").classList.remove("hidden");
     document.getElementById("notifWrapper").classList.remove("hidden");
-    document.getElementById("navStaffLink").classList.add("hidden");
 
     document.getElementById("welcomeName").textContent = user.name;
 
     document.getElementById("profileInfo").innerHTML = `
         <div class="profile-item"><span>Full Name</span><strong>${escapeHTML(user.name)}</strong></div>
-        <div class="profile-item"><span>Email Address</span><strong>${escapeHTML(user.email)}</strong></div>
+        <div class="profile-item"><span>Username</span><strong>@${escapeHTML(user.username)}</strong></div>
         <div class="profile-item"><span>Mobile Number</span><strong>${escapeHTML(user.phone)}</strong></div>
     `;
 
@@ -463,17 +467,17 @@ async function showApplications(notify = false) {
 function getAutomatedStatusMessage(status) {
     switch (status) {
         case "Approved":
-            return "We are pleased to inform you that your job application has been approved by our recruitment team. Please stay tuned for further instructions regarding the next hiring step.";
+            return "We are pleased to inform you that your job application has been approved by our admin team. Please stay tuned for further instructions regarding the next hiring step.";
         case "Forwarded to Company":
             return "Good news! Your verified application and submitted documents have been officially forwarded to the partner company for final employer evaluation.";
         case "Interview Scheduled":
             return "Congratulations! Your application has progressed to the interview stage. Please review your scheduled interview date and time below and prepare accordingly.";
         case "Under Review":
-            return "Your application is currently being reviewed and verified by JOB R US recruitment staff. Kindly wait for further updates.";
+            return "Your application is currently being reviewed and verified by JOB R US admin. Kindly wait for further updates.";
         case "Rejected":
             return "Thank you for your interest and effort in applying. After careful evaluation, we regret to inform you that your application was not selected to move forward at this time.";
         default:
-            return "Your application has been received by JOB R US. Please relax and wait while our staff processes and verifies your submitted documents.";
+            return "Your application has been received by JOB R US. Please relax and wait while our admin processes and verifies your submitted documents.";
     }
 }
 
@@ -586,7 +590,7 @@ function renderFilteredApplications() {
                 <p>${escapeHTML(getAutomatedStatusMessage(app.status))}</p>
                 ${app.staff_message ? `
                     <p style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
-                        <strong>Additional Staff Note:</strong> ${escapeHTML(app.staff_message)}
+                        <strong>Additional Admin Note:</strong> ${escapeHTML(app.staff_message)}
                     </p>
                 ` : ""}
             </div>
@@ -617,7 +621,7 @@ function renderProgressStepper(status) {
     return `
         <div class="progress-steps">
             <div class="step-bar done">1. Submitted</div>
-            <div class="step-bar ${step2Done ? "done" : ""}">2. Staff Review</div>
+            <div class="step-bar ${step2Done ? "done" : ""}">2. Admin Review</div>
             <div class="step-bar ${step3Done ? "success" : ""}">3. Approved / Forwarded</div>
         </div>
     `;
@@ -667,7 +671,6 @@ document.getElementById("applicationForm").addEventListener("submit", async func
     btn.disabled = true;
     btn.textContent = "Checking Available Slots...";
 
-    // Verify latest available slots in Supabase before submitting
     const { data: compData, error: compError } = await supabaseClient
         .from("companies")
         .select("*")
@@ -687,7 +690,7 @@ document.getElementById("applicationForm").addEventListener("submit", async func
     const newApp = {
         user_id: user.id,
         applicant_name: user.name,
-        email: user.email,
+        username: user.username,
         phone: user.phone,
         company: companyName,
         position: document.getElementById("position").value,
@@ -714,7 +717,6 @@ document.getElementById("applicationForm").addEventListener("submit", async func
         return;
     }
 
-    // Decrease available positions by 1 for this company
     const updatedSlots = Math.max(0, Number(compData.available_positions) - 1);
     await supabaseClient
         .from("companies")
@@ -739,19 +741,17 @@ function logout() {
     document.getElementById("notifWrapper").classList.add("hidden");
     document.getElementById("notifPanel").classList.add("hidden");
     document.getElementById("authSection").classList.remove("hidden");
-    document.getElementById("navStaffLink").classList.remove("hidden");
     showForm("login");
     showToast("Signed out successfully.");
 }
 
-function logoutStaffFromHome() {
-    localStorage.removeItem("jobStaffLoggedIn");
-    localStorage.removeItem("jobStaffEmail");
-    document.getElementById("staffSessionNotice").classList.add("hidden");
+function logoutAdminFromHome() {
+    localStorage.removeItem("jobAdminLoggedIn");
+    localStorage.removeItem("jobAdminUsername");
+    document.getElementById("adminSessionNotice").classList.add("hidden");
     document.getElementById("authSection").classList.remove("hidden");
-    document.getElementById("navStaffLink").classList.remove("hidden");
     showForm("login");
-    showToast("Staff session signed out.");
+    showToast("Admin session signed out.");
 }
 
 function formatDocLink(url) {
@@ -765,12 +765,12 @@ function formatDocLink(url) {
 // Initialize page on load
 loadCompanies(false);
 
-if (localStorage.getItem("jobStaffLoggedIn") === "true") {
+if (localStorage.getItem("jobAdminLoggedIn") === "true") {
     document.getElementById("authSection").classList.add("hidden");
     document.getElementById("dashboard").classList.add("hidden");
-    document.getElementById("staffSessionNotice").classList.remove("hidden");
-    document.getElementById("activeStaffEmail").textContent =
-        localStorage.getItem("jobStaffEmail") || "staff@job-r-us.local";
+    document.getElementById("adminSessionNotice").classList.remove("hidden");
+    document.getElementById("activeAdminUser").textContent =
+        localStorage.getItem("jobAdminUsername") || "admin";
 } else if (localStorage.getItem("jobCurrentUser")) {
     showDashboard();
 }
