@@ -58,7 +58,7 @@ function cycleQuote() {
     document.getElementById("quoteAuthor").textContent = assuranceQuotes[currentQuoteIndex].author;
 }
 
-// ==================== SLOT HELPERS (PER POSITION & TOTAL) ====================
+// ==================== SLOT HELPERS (PER POSITION & TOTAL, NO CAP) ====================
 function normalizePositionSlots(comp) {
     let raw = comp.position_slots;
     if (typeof raw === "string") {
@@ -72,20 +72,20 @@ function normalizePositionSlots(comp) {
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map(item => ({
             position: String(item.position || "").trim(),
-            slots: Math.max(0, Math.min(20, Number(item.slots) || 0))
+            slots: Math.max(0, Math.floor(Number(item.slots) || 0))
         })).filter(item => item.position);
     }
 
-    const fallbackSlots = Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+    const fallbackSlots = Math.max(0, Math.floor(Number(comp.available_positions) || 0));
     return [{ position: "General Staff", slots: fallbackSlots }];
 }
 
 function getTotalCompanySlots(comp) {
     const posList = normalizePositionSlots(comp);
     if (posList.length > 0) {
-        return Math.min(20, posList.reduce((sum, item) => sum + Number(item.slots || 0), 0));
+        return posList.reduce((sum, item) => sum + Math.max(0, Math.floor(Number(item.slots) || 0)), 0);
     }
-    return Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+    return Math.max(0, Math.floor(Number(comp.available_positions) || 0));
 }
 
 function formatSlotLabel(count) {
@@ -866,7 +866,7 @@ document.getElementById("applicationForm").addEventListener("submit", async func
     }
 
     posList[targetIdx].slots = Math.max(0, posList[targetIdx].slots - 1);
-    const updatedTotal = Math.min(20, posList.reduce((sum, item) => sum + Number(item.slots || 0), 0));
+    const updatedTotal = posList.reduce((sum, item) => sum + Math.max(0, Math.floor(Number(item.slots) || 0)), 0);
 
     await supabaseClient
         .from("companies")
