@@ -3,135 +3,456 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JOB R US - Job Application System</title>
+    <title>JOB R US - Online Job Application & Recruitment Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header>
-    <h1>JOB R US</h1>
-    <p>Your Future Starts Here</p>
-</header>
-
-<main class="container">
-
-    <!-- Shown only when Staff is currently logged in -->
-    <section id="staffSessionNotice" class="panel hidden">
-        <div class="dashboard-heading">
+<!-- Top Navigation Bar -->
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="#" class="brand" onclick="switchMainView('home'); return false;">
+            <div class="brand-badge">JR</div>
             <div>
-                <h2>Staff Account Active</h2>
-                <p>You are currently logged in as Staff (<span id="activeStaffEmail"></span>).</p>
+                <span class="brand-title">JOB R US</span>
+                <span class="brand-tag">Career &amp; Placement Portal</span>
             </div>
-            <div class="nav-actions">
-                <a href="staff.html" class="btn-link">Go to Staff Dashboard</a>
-                <button class="logout" onclick="logoutStaffFromHome()">Logout</button>
-            </div>
-        </div>
-    </section>
+        </a>
 
-    <!-- Shown only when NO ONE is logged in -->
-    <section id="authSection" class="panel">
-        <h2>Applicant Account</h2>
-
-        <div class="tabs">
-            <button type="button" onclick="showForm('login')">Login</button>
-            <button type="button" onclick="showForm('register')">Register</button>
+        <div class="nav-links">
+            <button type="button" id="navHomeBtn" class="nav-link active" onclick="switchMainView('home')">Home</button>
+            <button type="button" id="navCompaniesBtn" class="nav-link" onclick="switchMainView('home', 'companiesSection')">Partner Companies</button>
+            <button type="button" id="navAboutBtn" class="nav-link" onclick="switchMainView('about')">About JOB R US</button>
         </div>
 
-        <form id="loginForm">
-            <h3>Applicant Login</h3>
-            <input type="email" id="loginEmail" placeholder="Email Address" required>
-            <input type="password" id="loginPassword" placeholder="Password" required>
-            <button type="submit">Login</button>
-        </form>
-
-        <form id="registerForm" class="hidden">
-            <h3>Create Account</h3>
-            <input type="text" id="regName" placeholder="Full Name" required>
-            <input type="email" id="regEmail" placeholder="Email Address" required>
-            <input type="password" id="regPassword" placeholder="Password" required>
-            <input type="text" id="regPhone" placeholder="Phone Number" required>
-            <button type="submit">Create Account</button>
-        </form>
-
-        <p class="staff-link">
-            Are you a staff member?
-            <a href="staff.html">Staff Login</a>
-        </p>
-    </section>
-
-    <!-- Shown only when Applicant is logged in -->
-    <section id="dashboard" class="panel hidden">
-        <div class="dashboard-heading">
-            <div>
-                <h2>Applicant Dashboard</h2>
-                <p>Welcome, <span id="welcomeName"></span>!</p>
+        <div class="nav-right">
+            <!-- Applicant Notification Bell (Visible when Applicant is logged in) -->
+            <div id="notifWrapper" class="notif-wrapper hidden">
+                <button type="button" id="notifBtn" class="notif-btn" onclick="toggleNotifPanel()" title="Application Notifications">
+                    🔔 <span class="notif-text">Updates</span>
+                    <span id="notifBadge" class="notif-badge hidden">0</span>
+                </button>
             </div>
-            <button class="logout" onclick="logout()">Logout</button>
+
+            <a href="staff.html" id="navStaffLink" class="nav-ghost-btn">Staff Portal</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Slide-down Notification Panel -->
+<div id="notifPanel" class="notif-panel hidden">
+    <div class="notif-panel-header">
+        <div>
+            <h4>Application Notifications</h4>
+            <p>Latest status updates from recruitment staff</p>
+        </div>
+        <button type="button" class="btn-text" onclick="markAllNotificationsRead()">Mark all as read</button>
+    </div>
+    <div id="notifList" class="notif-list"></div>
+</div>
+
+<!-- ==================== VIEW 1: HOME & PORTAL ==================== -->
+<div id="homeView">
+
+    <!-- Modern Hero Banner with Photo & Quote -->
+    <header class="hero">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <span class="hero-eyebrow">TRUSTED ONLINE RECRUITMENT &amp; DOCUMENT PROCESSING</span>
+                <h1>Apply Once, Relax, and Let JOB R US Handle Your Career Documents</h1>
+                <p>Explore verified partner companies, submit your application online, and track every stage from review to company endorsement—all in one place.</p>
+
+                <div class="hero-actions">
+                    <button type="button" class="btn btn-light" onclick="scrollToSection('portalActionArea')">Get Started / Apply Now</button>
+                    <button type="button" class="btn btn-outline-light" onclick="scrollToSection('companiesSection')">Browse Partner Companies</button>
+                </div>
+
+                <!-- Rotating Service Assurance Quote Box -->
+                <div class="quote-box">
+                    <div class="quote-top">
+                        <span class="quote-tag">💬 JOB R US ASSURANCE</span>
+                        <button type="button" class="quote-next-btn" onclick="cycleQuote()">Next Quote ↻</button>
+                    </div>
+                    <blockquote id="quoteText">
+                        "Your only job is to take the first step and apply—JOB R US will carefully organize, verify, and forward your documents to your chosen company while you simply wait for the good news."
+                    </blockquote>
+                    <cite id="quoteAuthor">— JOB R US Recruitment &amp; Applicant Care Team</cite>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-image-card">
+                    <img src="https://picsum.photos/seed/jobrus-professional-team/850/600" alt="Professional recruitment team reviewing job applications">
+                    <div class="hero-float-card">
+                        <div class="float-icon">✓</div>
+                        <div>
+                            <strong>Hassle-Free Document Handling</strong>
+                            <span>We verify &amp; forward your files directly to employers</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Staff Active Session Banner (Shown when Staff visits Home) -->
+        <section id="staffSessionNotice" class="card session-banner hidden">
+            <div class="session-content">
+                <div>
+                    <span class="badge badge-info">Active Staff Session</span>
+                    <h2>Welcome back, Staff Administrator</h2>
+                    <p>You are currently signed in as <strong id="activeStaffEmail"></strong>. You can browse the partner companies below or return to your screening console.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="staff.html" class="btn btn-primary">Go to Staff Dashboard</a>
+                    <button type="button" class="btn btn-danger" onclick="logoutStaffFromHome()">Logout Staff</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Public Partner Companies Directory (Visible to Everyone: Visitors, Applicants, and Staff) -->
+        <section id="companiesSection" class="section-block">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">HIRING NOW • LIVE SLOT AVAILABILITY</span>
+                    <h2>Partner Companies Accepting Applicants</h2>
+                    <p>Preview our partner workplaces and check how many job slots are currently open before submitting your application.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="loadCompanies(true)">↻ Refresh Slots</button>
+            </div>
+
+            <div id="publicCompaniesGrid" class="companies-grid">
+                <div class="empty-state">Loading partner companies...</div>
+            </div>
+        </section>
+
+        <!-- Portal Action Area (Auth Forms OR Applicant Dashboard) -->
+        <div id="portalActionArea">
+
+            <!-- Auth Section (Hidden when Applicant or Staff is logged in) -->
+            <section id="authSection" class="auth-wrapper">
+                <div class="card auth-card">
+                    <div class="auth-header">
+                        <span class="badge badge-primary">Work Seeker Portal</span>
+                        <h2>Applicant Sign In &amp; Registration</h2>
+                        <p>Create an account to apply to any hiring company or sign in to check your application updates.</p>
+                    </div>
+
+                    <div class="tabs">
+                        <button type="button" id="tabLogin" class="tab-btn active" onclick="showForm('login')">Sign In</button>
+                        <button type="button" id="tabRegister" class="tab-btn" onclick="showForm('register')">Create Account</button>
+                    </div>
+
+                    <!-- Applicant Login Form -->
+                    <form id="loginForm" class="form-stack">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                                <button type="button" class="toggle-pass" onclick="togglePassword('loginPassword', this)">Show</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">Sign In to Applicant Dashboard</button>
+                    </form>
+
+                    <!-- Applicant Registration Form with Password Security Meter -->
+                    <form id="registerForm" class="form-stack hidden">
+                        <div class="form-group">
+                            <label for="regName">Full Name</label>
+                            <input type="text" id="regName" placeholder="Juan Dela Cruz" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="regEmail">Email Address</label>
+                                <input type="email" id="regEmail" placeholder="juan@example.com" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="regPhone">Mobile Number</label>
+                                <input type="text" id="regPhone" placeholder="09XX XXX XXXX" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regPassword">Create Secure Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="regPassword" placeholder="Include lowercase, numbers &amp; symbols" oninput="checkPasswordStrength()" required>
+                                <button type="button" class="toggle-pass" onclick="togglePassword('regPassword', this)">Show</button>
+                            </div>
+
+                            <!-- Live Password Strength Indicator -->
+                            <div class="strength-box">
+                                <div class="strength-header">
+                                    <span>Password Security Level:</span>
+                                    <strong id="strengthLabel" class="strength-weak">Too Short</strong>
+                                </div>
+                                <div class="strength-track">
+                                    <div id="strengthFill" class="strength-fill"></div>
+                                </div>
+                                <ul class="strength-rules">
+                                    <li id="ruleLower">✗ At least 1 lowercase letter (a–z)</li>
+                                    <li id="ruleLength">✗ At least 8 characters long</li>
+                                    <li id="ruleNumberOrUpper">✗ Contains a number (0–9) or uppercase (A–Z)</li>
+                                    <li id="ruleSpecial">✗ Contains a special character (!@#$%^&amp;*)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="registerSubmitBtn" class="btn btn-primary btn-block">Create Applicant Account</button>
+                    </form>
+
+                    <div class="auth-footer">
+                        <span>Are you part of the recruitment staff?</span>
+                        <a href="staff.html">Staff Login Portal →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Applicant Dashboard (Shown only when Applicant is logged in) -->
+            <section id="dashboard" class="hidden">
+
+                <div class="card welcome-bar">
+                    <div>
+                        <span class="badge badge-primary">Applicant Dashboard</span>
+                        <h2>Welcome, <span id="welcomeName">Applicant</span>!</h2>
+                        <p>Apply to hiring companies below and monitor your automated status updates in real time.</p>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-secondary" onclick="toggleNotifPanel()">🔔 Notifications (<span id="dashNotifCount">0</span>)</button>
+                        <button type="button" class="btn btn-secondary" onclick="refreshApplicantPortal()">↻ Refresh</button>
+                        <button type="button" class="btn btn-danger" onclick="logout()">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Applications</span>
+                        <h3 id="appTotalCount">0</h3>
+                    </div>
+                    <div class="stat-card stat-amber">
+                        <span class="stat-label">Pending / Under Review</span>
+                        <h3 id="appPendingCount">0</h3>
+                    </div>
+                    <div class="stat-card stat-green">
+                        <span class="stat-label">Approved / Interview</span>
+                        <h3 id="appApprovedCount">0</h3>
+                    </div>
+                    <div class="stat-card stat-teal">
+                        <span class="stat-label">Forwarded to Company</span>
+                        <h3 id="appForwardedCount">0</h3>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+
+                    <!-- Left Column: Profile + Job Application Form -->
+                    <div class="left-col">
+                        <div class="card">
+                            <div class="card-title-row">
+                                <h3>My Profile Information</h3>
+                                <span class="badge badge-success">Active Applicant</span>
+                            </div>
+                            <div id="profileInfo" class="profile-list"></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title-row">
+                                <h3>Submit a Job Application</h3>
+                            </div>
+                            <p class="subtext">Choose a company with open slots, complete your details, and attach your document link.</p>
+
+                            <form id="applicationForm" class="form-stack">
+                                <div class="form-group">
+                                    <label for="company">Select Partner Company</label>
+                                    <select id="company" onchange="handleCompanySelectChange()" required>
+                                        <option value="">-- Choose a Company --</option>
+                                    </select>
+                                </div>
+
+                                <!-- Live Company Preview Card when Applicant selects a Company -->
+                                <div id="selectedCompanyPreview" class="company-preview-card hidden"></div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="position">Desired Job Position</label>
+                                        <select id="position" required>
+                                            <option value="">Select Position</option>
+                                            <option value="Office Staff">Office Staff</option>
+                                            <option value="IT Support">IT Support</option>
+                                            <option value="Electrician">Electrician</option>
+                                            <option value="Driver">Driver</option>
+                                            <option value="Cashier">Cashier</option>
+                                            <option value="Customer Service Representative">Customer Service Representative</option>
+                                            <option value="Warehouse Staff">Warehouse Staff</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="education">Highest Education</label>
+                                        <select id="education" required>
+                                            <option value="">Select Education</option>
+                                            <option value="High School Graduate">High School Graduate</option>
+                                            <option value="Senior High School Graduate">Senior High School Graduate</option>
+                                            <option value="Vocational Graduate">Vocational Graduate</option>
+                                            <option value="College Level">College Level</option>
+                                            <option value="College Graduate">College Graduate</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="experience">Work Experience &amp; Qualifications</label>
+                                    <textarea id="experience" placeholder="Describe your previous work experience, training, or relevant skills..." required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="address">Complete Residential Address</label>
+                                    <textarea id="address" class="short-textarea" placeholder="House/Street, Barangay, City/Municipality, Province" required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="documents">Required Documents / Resume Link (Google Drive or OneDrive)</label>
+                                    <input type="url" id="documents" placeholder="https://drive.google.com/..." required>
+                                    <small class="hint">JOB R US staff will verify and forward this link directly to your chosen employer.</small>
+                                </div>
+
+                                <button type="submit" id="submitAppBtn" class="btn btn-primary btn-block">Submit Application</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Application Progress & Automated Status Updates -->
+                    <div class="right-col">
+                        <div class="card">
+                            <div class="card-title-row">
+                                <div>
+                                    <h3>My Application Progress</h3>
+                                    <p class="subtext">Monitor automated staff decisions, remarks, and interview schedules.</p>
+                                </div>
+                                <select id="statusFilterApplicant" class="compact-select" onchange="renderFilteredApplications()">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Under Review">Under Review</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Forwarded to Company">Forwarded</option>
+                                    <option value="Interview Scheduled">Interview Scheduled</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+
+                            <div id="myApplications" class="applications-stack"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- ==================== VIEW 2: ABOUT JOB R US ==================== -->
+<div id="aboutView" class="hidden">
+    <header class="hero about-hero">
+        <div class="hero-inner center-text">
+            <span class="hero-eyebrow">ABOUT OUR PLATFORM &amp; MISSION</span>
+            <h1>Empowering Job Seekers Through Simplified Digital Recruitment</h1>
+            <p>Learn how JOB R US bridges hardworking applicants and trusted partner companies through organized document handling and real-time tracking.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="about-grid">
+
+            <article class="card about-card">
+                <img src="https://picsum.photos/seed/jobrus-mission-vision/800/480" alt="Modern workplace collaboration" class="about-img">
+                <div class="about-card-body">
+                    <span class="badge badge-primary">01 • Overview</span>
+                    <h3>What is JOB R US?</h3>
+                    <p><strong>JOB R US</strong> is a web-based online job application and recruitment facilitation portal designed to connect aspiring workers with verified partner companies across multiple industries. Instead of visiting multiple offices in person, applicants can browse open positions and submit their credentials from any device.</p>
+                </div>
+            </article>
+
+            <article class="card about-card">
+                <img src="https://picsum.photos/seed/jobrus-applicants-bridge/800/480" alt="Career guidance and digital application" class="about-img">
+                <div class="about-card-body">
+                    <span class="badge badge-info">02 • Target Beneficiaries</span>
+                    <h3>What Is It Meant For?</h3>
+                    <p>This platform is built for fresh graduates, skilled technicians, office staff, drivers, and service workers seeking legitimate employment opportunities—as well as recruitment staff who need an organized, paperless system to screen applicants and manage company job quotas.</p>
+                </div>
+            </article>
+
+            <article class="card about-card">
+                <img src="https://picsum.photos/seed/jobrus-document-care/800/480" alt="Document review and verification" class="about-img">
+                <div class="about-card-body">
+                    <span class="badge badge-success">03 • Core Purpose</span>
+                    <h3>Our Purpose &amp; Document Care Promise</h3>
+                    <p>Our primary purpose is to remove the stress and confusion of job hunting. Once an applicant submits their profile and required documents, <strong>JOB R US staff review, validate, and endorse those files directly to the hiring company</strong>—allowing applicants to simply wait for real-time status notifications and interview schedules.</p>
+                </div>
+            </article>
+
         </div>
 
-        <h3>My Account Information</h3>
-        <div id="profileInfo" class="info-box"></div>
+        <!-- How It Works Section -->
+        <section class="card how-it-works">
+            <div class="section-header center-header">
+                <span class="section-eyebrow">SEAMLESS WORKFLOW</span>
+                <h2>How JOB R US Works in 3 Simple Steps</h2>
+            </div>
+            <div class="steps-three-grid">
+                <div class="workflow-box">
+                    <div class="step-num">1</div>
+                    <h4>Create Account &amp; Check Slots</h4>
+                    <p>Register with a secure password and inspect live available positions across our partner companies.</p>
+                </div>
+                <div class="workflow-box">
+                    <div class="step-num">2</div>
+                    <h4>Submit Credentials Once</h4>
+                    <p>Fill out your background details and attach your Google Drive or OneDrive resume folder link.</p>
+                </div>
+                <div class="workflow-box">
+                    <div class="step-num">3</div>
+                    <h4>Wait &amp; Receive Updates</h4>
+                    <p>Our recruitment staff processes and forwards your files, sending automated notifications right to your dashboard.</p>
+                </div>
+            </div>
+        </section>
 
-        <hr>
-
-        <h3>Apply for a Job</h3>
-
-        <form id="applicationForm">
-            <label>Company</label>
-            <select id="company" required>
-                <option value="">Select Company</option>
-                <option value="ABC Corporation">ABC Corporation</option>
-                <option value="XYZ Company">XYZ Company</option>
-                <option value="Global Services">Global Services</option>
-                <option value="Prime Solutions">Prime Solutions</option>
-            </select>
-
-            <label>Job Position</label>
-            <select id="position" required>
-                <option value="">Select Job Position</option>
-                <option value="Office Staff">Office Staff</option>
-                <option value="IT Support">IT Support</option>
-                <option value="Electrician">Electrician</option>
-                <option value="Driver">Driver</option>
-                <option value="Cashier">Cashier</option>
-                <option value="Customer Service Representative">Customer Service Representative</option>
-                <option value="Warehouse Staff">Warehouse Staff</option>
-            </select>
-
-            <label>Highest Educational Attainment</label>
-            <select id="education" required>
-                <option value="">Select Education</option>
-                <option value="High School Graduate">High School Graduate</option>
-                <option value="Senior High School Graduate">Senior High School Graduate</option>
-                <option value="College Level">College Level</option>
-                <option value="College Graduate">College Graduate</option>
-                <option value="Vocational Graduate">Vocational Graduate</option>
-            </select>
-
-            <label>Work Experience</label>
-            <textarea id="experience" placeholder="Describe your work experience..." required></textarea>
-
-            <label>Address</label>
-            <textarea id="address" placeholder="Enter your complete address..." required></textarea>
-
-            <label>Required Documents / Resume Link (Google Drive / OneDrive URL)</label>
-            <input type="url" id="documents" placeholder="https://drive.google.com/..." required>
-
-            <button type="submit">Submit Application</button>
-        </form>
-
-        <hr>
-
-        <h3>My Application Progress</h3>
-        <div id="myApplications"></div>
-    </section>
-
-</main>
+        <!-- Developer & Engineering Credits Section (At the very last of About) -->
+        <section class="card credits-card">
+            <div class="credits-badge">PROJECT CREDITS &amp; ENGINEERING</div>
+            <h3>Developed &amp; Engineered By</h3>
+            <p class="dev-name">Krystelle D. Paguican</p>
+            <p class="dev-course">BS Information Technology (BSIT) Student</p>
+            <div class="inspiration-box">
+                <strong>Inspiration:</strong>
+                <p>"Inspired by the everyday perseverance of local job seekers who spend time and resources traveling from one company to another—this system was built to give every applicant a simple, transparent, and reliable online platform where their documents are properly handled and every update is within reach."</p>
+            </div>
+            <div class="credits-actions">
+                <button type="button" class="btn btn-primary" onclick="switchMainView('home')">← Back to Home &amp; Companies</button>
+            </div>
+        </section>
+    </main>
+</div>
 
 <footer>
-    <p>© 2026 JOB R US | Online Job Application System</p>
+    <p>© 2026 <strong>JOB R US</strong> • Online Job Application &amp; Recruitment System</p>
 </footer>
+
+<div id="toastContainer" class="toast-container"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
