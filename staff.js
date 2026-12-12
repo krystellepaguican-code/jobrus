@@ -3,8 +3,8 @@ const SUPABASE_URL = "https://gimpzwfwppnhdjxfpgkc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9TYz63yONQSqWaQ8TmtNfA_WyzZCorw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const STAFF_EMAIL = "staff@job-r-us.local";
-const STAFF_PASSWORD = "paguicanstaff2004";
+const ADMIN_USERNAME = "krystellepaguican@admin";
+const ADMIN_PASSWORD = "paguican2004";
 
 let allApplications = [];
 let allCompanies = [];
@@ -39,48 +39,104 @@ function togglePassword(inputId, btn) {
     btn.textContent = isHidden ? "Hide" : "Show";
 }
 
-// ==================== STAFF AUTHENTICATION ====================
+// ==================== ADMIN AUTHENTICATION ====================
 document.getElementById("staffLoginForm").addEventListener("submit", function(e) {
     e.preventDefault();
 
-    const email = document.getElementById("staffEmail").value.trim().toLowerCase();
+    const username = document.getElementById("staffUsername").value.trim().toLowerCase();
     const password = document.getElementById("staffPassword").value;
 
-    if (email === STAFF_EMAIL && password === STAFF_PASSWORD) {
-        localStorage.setItem("jobStaffLoggedIn", "true");
-        localStorage.setItem("jobStaffEmail", email);
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        localStorage.setItem("jobAdminLoggedIn", "true");
+        localStorage.setItem("jobAdminUsername", username);
         this.reset();
-        showToast("Signed in to Staff Console!", "success");
+        showToast("Signed in to Admin Console!", "success");
         showStaffDashboard();
     } else {
-        showToast("Incorrect staff email or password.", "error");
+        showToast("Incorrect admin username or password.", "error");
     }
 });
 
 function showStaffDashboard() {
     document.getElementById("staffLogin").classList.add("hidden");
     document.getElementById("staffDashboard").classList.remove("hidden");
-    document.getElementById("staffUserLabel").textContent =
-        localStorage.getItem("jobStaffEmail") || STAFF_EMAIL;
+    const adminUser = localStorage.getItem("jobAdminUsername") || ADMIN_USERNAME;
+    document.getElementById("staffUserLabel").textContent = `@${adminUser}`;
 
     loadCompanySlots();
     loadApplications(false);
 }
 
 function staffLogout() {
-    localStorage.removeItem("jobStaffLoggedIn");
-    localStorage.removeItem("jobStaffEmail");
+    localStorage.removeItem("jobAdminLoggedIn");
+    localStorage.removeItem("jobAdminUsername");
 
     document.getElementById("staffDashboard").classList.add("hidden");
     document.getElementById("staffLogin").classList.remove("hidden");
     document.getElementById("staffLoginForm").reset();
-    showToast("Staff session signed out.");
+    showToast("Admin session signed out.");
 }
 
 async function refreshStaffConsole() {
     await loadCompanySlots();
     await loadApplications(true);
 }
+
+// ==================== ADD NEW PARTNER COMPANY ====================
+document.getElementById("addCompanyForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById("newCompanyName").value.trim();
+    const industry = document.getElementById("newCompanyIndustry").value.trim();
+    const location = document.getElementById("newCompanyLocation").value.trim();
+    const imageUrl = document.getElementById("newCompanyImage").value.trim();
+    const description = document.getElementById("newCompanyDesc").value.trim();
+    const availablePositions = Number(document.getElementById("newCompanySlots").value);
+
+    if (isNaN(availablePositions) || availablePositions < 0 || availablePositions > 20) {
+        showToast("Available positions must be between 0 and 20.", "error");
+        return;
+    }
+
+    const { data: existingComp } = await supabaseClient
+        .from("companies")
+        .select("id")
+        .eq("name", name)
+        .maybeSingle();
+
+    if (existingComp) {
+        showToast("A partner company with that name already exists.", "error");
+        return;
+    }
+
+    const btn = document.getElementById("addCompanyBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving Company...";
+
+    const { error } = await supabaseClient
+        .from("companies")
+        .insert([{
+            name,
+            industry,
+            location,
+            description,
+            image_url: imageUrl,
+            available_positions: availablePositions
+        }]);
+
+    btn.disabled = false;
+    btn.textContent = "+ Add Partner Company";
+
+    if (error) {
+        showToast("Failed to add company: " + error.message, "error");
+        return;
+    }
+
+    showToast(`${name} added to partner companies!`, "success");
+    this.reset();
+    document.getElementById("newCompanySlots").value = 8;
+    await loadCompanySlots();
+});
 
 // ==================== PARTNER COMPANY AVAILABLE POSITIONS MANAGER ====================
 async function loadCompanySlots() {
@@ -169,26 +225,6 @@ async function updateCompanySlots(companyId) {
     await loadCompanySlots();
 }
 
-async function randomizeAllCompanySlots() {
-    if (allCompanies.length === 0) return;
-
-    for (const comp of allCompanies) {
-        const randomSlots = Math.floor(Math.random() * 18) + 3; // Random integer from 3 to 20
-        const { error } = await supabaseClient
-            .from("companies")
-            .update({ available_positions: randomSlots })
-            .eq("id", comp.id);
-
-        if (error) {
-            showToast("Error randomizing slots: " + error.message, "error");
-            return;
-        }
-    }
-
-    showToast("Randomized available positions (3–20) for all partner companies!", "success");
-    await loadCompanySlots();
-}
-
 // ==================== APPLICATIONS MANAGEMENT & NOTIFICATIONS ====================
 async function loadApplications(notify = false) {
     const container = document.getElementById("applicationsList");
@@ -237,7 +273,7 @@ function filterApplications() {
     const filtered = allApplications.filter(app => {
         const matchesSearch = [
             app.applicant_name,
-            app.email,
+            app.username,
             app.company,
             app.position
         ].some(value => String(value || "").toLowerCase().includes(search));
@@ -265,7 +301,7 @@ function filterApplications() {
 
             <div class="applicant-body">
                 <div class="details-box">
-                    <p><strong>Email:</strong> ${escapeHTML(app.email)}</p>
+                    <p><strong>Username:</strong> @${escapeHTML(app.username)}</p>
                     <p><strong>Mobile:</strong> ${escapeHTML(app.phone)}</p>
                     <p><strong>Address:</strong> ${escapeHTML(app.address)}</p>
                     <p><strong>Education:</strong> ${escapeHTML(app.education)}</p>
@@ -295,7 +331,7 @@ function filterApplications() {
                     </div>
 
                     <div>
-                        <label for="message-${app.id}">Additional Staff Note (Optional)</label>
+                        <label for="message-${app.id}">Additional Admin Note (Optional)</label>
                         <textarea id="message-${app.id}" placeholder="Optional extra instructions (automated status notice is already sent automatically)...">${escapeHTML(app.staff_message || "")}</textarea>
                     </div>
 
@@ -319,10 +355,6 @@ function filterApplications() {
 
                         <button type="button" class="btn btn-primary" onclick="updateApplication(${app.id})">
                             Save All Changes
-                        </button>
-
-                        <button type="button" class="btn btn-email" onclick="sendInterviewEmail(${app.id})">
-                            ✉ Email Invite
                         </button>
                     </div>
                 </div>
@@ -417,32 +449,6 @@ async function forwardApplication(id) {
     loadApplications(false);
 }
 
-function sendInterviewEmail(id) {
-    const app = allApplications.find(item => item.id === id);
-    if (!app) return;
-
-    const interview = document.getElementById(`interview-${id}`).value;
-
-    if (!interview) {
-        showToast("Please select an Interview Date & Time first.", "error");
-        return;
-    }
-
-    const date = new Date(interview).toLocaleString();
-    const subject = encodeURIComponent("JOB R US - Interview Invitation");
-    const body = encodeURIComponent(
-        `Dear ${app.applicant_name},\n\n` +
-        `Congratulations! You are invited for an interview.\n\n` +
-        `Company: ${app.company}\n` +
-        `Position: ${app.position}\n` +
-        `Interview Schedule: ${date}\n\n` +
-        `Please be guided accordingly.\n\n` +
-        `JOB R US Recruitment Team`
-    );
-
-    window.location.href = `mailto:${encodeURIComponent(app.email)}?subject=${subject}&body=${body}`;
-}
-
 function formatDocButton(url) {
     if (!url) return `<span style="color:#64748b;">No documents link attached</span>`;
     if (url.startsWith("http://") || url.startsWith("https://")) {
@@ -451,7 +457,7 @@ function formatDocButton(url) {
     return escapeHTML(url);
 }
 
-// Keep staff logged in on page refresh
-if (localStorage.getItem("jobStaffLoggedIn") === "true") {
+// Keep admin logged in on page refresh
+if (localStorage.getItem("jobAdminLoggedIn") === "true") {
     showStaffDashboard();
 }
