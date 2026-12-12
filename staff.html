@@ -3,80 +3,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JOB R US - Staff Dashboard</title>
+    <title>JOB R US - Staff Administration Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="staff.css">
 </head>
 <body>
 
-<header>
-    <h1>JOB R US</h1>
-    <p>Staff Administration Portal</p>
+<!-- Top Navigation Bar -->
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="index.html" class="brand">
+            <div class="brand-badge">JR</div>
+            <div>
+                <span class="brand-title">JOB R US</span>
+                <span class="brand-tag">Staff Administration Portal</span>
+            </div>
+        </a>
+        <div class="nav-right">
+            <a href="index.html" class="nav-ghost-btn">← Applicant Home &amp; Companies</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Banner -->
+<header class="hero">
+    <div class="hero-inner center-text">
+        <span class="hero-eyebrow">RECRUITMENT OPERATIONS &amp; PLACEMENT CONTROL</span>
+        <h1>Staff Administration Dashboard</h1>
+        <p>Manage company job slot quotas, review applicant credentials, and send automated status updates.</p>
+    </div>
 </header>
 
 <main class="container">
 
-    <!-- Hidden automatically once Staff logs in -->
-    <section id="staffLogin" class="panel">
-        <h2>Staff Login</h2>
+    <!-- Staff Login Card (Hidden automatically once signed in) -->
+    <section id="staffLogin" class="auth-wrapper">
+        <div class="card auth-card">
+            <div class="auth-header">
+                <span class="badge badge-info">Authorized Access Only</span>
+                <h2>Staff Sign In</h2>
+                <p>Enter your recruitment staff credentials to manage applications and company slots.</p>
+            </div>
 
-        <form id="staffLoginForm">
-            <input type="email" id="staffEmail" placeholder="Staff Email" required>
-            <input type="password" id="staffPassword" placeholder="Password" required>
-            <button type="submit">Login</button>
-        </form>
+            <form id="staffLoginForm" class="form-stack">
+                <div class="form-group">
+                    <label for="staffEmail">Staff Email</label>
+                    <input type="email" id="staffEmail" placeholder="staff@job-r-us.local" required>
+                </div>
 
-        <p class="back-link">
-            <a href="index.html">Back to Applicant Website (Home)</a>
-        </p>
+                <div class="form-group">
+                    <label for="staffPassword">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="staffPassword" placeholder="Enter staff password" required>
+                        <button type="button" class="toggle-pass" onclick="togglePassword('staffPassword', this)">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Sign In to Staff Console</button>
+            </form>
+
+            <div class="auth-footer">
+                <a href="index.html">← Return to Applicant Portal</a>
+            </div>
+        </div>
     </section>
 
-    <!-- Shown only when Staff is logged in -->
-    <section id="staffDashboard" class="panel hidden">
-        <div class="heading">
+    <!-- Staff Dashboard (Shown only when Staff is logged in) -->
+    <section id="staffDashboard" class="hidden">
+
+        <!-- Session Header Bar -->
+        <div class="card welcome-bar">
             <div>
-                <h2>Staff Dashboard</h2>
-                <p>Manage Job Applications</p>
+                <span class="badge badge-info">Active Staff Session</span>
+                <h2>Recruitment Screening Console</h2>
+                <p>Signed in as <strong id="staffUserLabel">staff@job-r-us.local</strong></p>
             </div>
-            <div class="nav-actions">
-                <a href="index.html" class="btn-link">Home</a>
-                <button class="logout" onclick="staffLogout()">Logout</button>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" onclick="refreshStaffConsole()">↻ Refresh All Data</button>
+                <a href="index.html" class="btn btn-secondary">View Public Homepage</a>
+                <button type="button" class="btn btn-danger" onclick="staffLogout()">Logout</button>
             </div>
         </div>
 
-        <div class="summary">
-            <div class="summary-card">
+        <!-- KPI Summary Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total Applications</span>
                 <h3 id="totalCount">0</h3>
-                <p>Total Applications</p>
             </div>
 
-            <div class="summary-card">
+            <div class="stat-card stat-amber">
+                <span class="stat-label">Pending / Under Review</span>
                 <h3 id="pendingCount">0</h3>
-                <p>Pending</p>
             </div>
 
-            <div class="summary-card">
+            <div class="stat-card stat-green">
+                <span class="stat-label">Approved / Forwarded</span>
                 <h3 id="approvedCount">0</h3>
-                <p>Approved / Forwarded</p>
             </div>
 
-            <div class="summary-card">
+            <div class="stat-card stat-red">
+                <span class="stat-label">Rejected</span>
                 <h3 id="rejectedCount">0</h3>
-                <p>Rejected</p>
             </div>
         </div>
 
-        <h3>Applicant Applications</h3>
+        <!-- Partner Company Available Positions Manager -->
+        <section class="card">
+            <div class="card-title-row">
+                <div>
+                    <h3>Partner Company Available Positions (Max: 20 Slots)</h3>
+                    <p class="subtext">Update open job positions for each partner company. Setting slots to <strong>0</strong> automatically locks applications for that company until reopened.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="randomizeAllCompanySlots()">🎲 Randomize Slots (3–20)</button>
+            </div>
 
-        <input type="text" id="searchInput" placeholder="Search applicant, email, position, or company..." oninput="filterApplications()">
+            <div id="companySlotsManager" class="company-slots-grid">
+                <div class="empty-state">Loading partner companies...</div>
+            </div>
+        </section>
 
-        <div id="applicationsList"></div>
+        <!-- Search & Filter Applications -->
+        <div class="card filter-card">
+            <div class="card-title-row" style="margin-bottom: 10px;">
+                <div>
+                    <h3>Applicant Submissions</h3>
+                    <p class="subtext" style="margin-bottom: 0;">Updating an application status automatically sends a status notification to the applicant.</p>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <input type="text" id="searchInput" placeholder="Search by applicant name, email, position, or company..." oninput="filterApplications()">
+                <select id="statusFilterStaff" onchange="filterApplications()">
+                    <option value="ALL">All Application Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Forwarded to Company">Forwarded to Company</option>
+                    <option value="Interview Scheduled">Interview Scheduled</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Applications List -->
+        <div id="applicationsList" class="applications-stack"></div>
     </section>
 
 </main>
 
 <footer>
-    <p>© 2026 JOB R US | Staff Administration</p>
+    <p>© 2026 <strong>JOB R US</strong> • Staff Administration &amp; Recruitment Portal</p>
 </footer>
+
+<div id="toastContainer" class="toast-container"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="staff.js"></script>
