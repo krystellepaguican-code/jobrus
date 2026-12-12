@@ -55,13 +55,13 @@
 <!-- ==================== VIEW 1: HOME & PORTAL ==================== -->
 <div id="homeView">
 
-    <!-- Modern Hero Banner with Photo & Quote -->
+    <!-- Modern Hero Banner with Local Photo & Quote -->
     <header class="hero">
         <div class="hero-grid">
             <div class="hero-content">
                 <span class="hero-eyebrow">TRUSTED ONLINE RECRUITMENT &amp; DOCUMENT PROCESSING</span>
                 <h1>Apply Once, Relax, and Let JOB R US Handle Your Career Documents</h1>
-                <p>Explore partner companies, submit your application online, and track every stage from review to company endorsement—all in one place.</p>
+                <p>Explore partner companies, check exact open slots per position, and track every stage from review to company endorsement—all in one place.</p>
 
                 <div class="hero-actions">
                     <button type="button" class="btn btn-light" onclick="scrollToSection('portalActionArea')">Get Started / Apply Now</button>
@@ -83,7 +83,7 @@
 
             <div class="hero-visual">
                 <div class="hero-image-card">
-                    <img src="https://placehold.co/850x600/1e293b/e2e8f0?text=JOB+R+US+Recruitment+Portal" alt="JOB R US recruitment portal banner">
+                    <img src="Job R Us Recruitment Portal.jpg" alt="Job R Us Recruitment Portal">
                     <div class="hero-float-card">
                         <div class="float-icon">✓</div>
                         <div>
@@ -117,9 +117,9 @@
         <section id="companiesSection" class="section-block">
             <div class="section-header">
                 <div>
-                    <span class="section-eyebrow">HIRING NOW • LIVE SLOT AVAILABILITY</span>
+                    <span class="section-eyebrow">HIRING NOW • LIVE POSITION SLOTS</span>
                     <h2>Partner Companies Accepting Applicants</h2>
-                    <p>Preview partner workplaces and check how many job slots are currently open before submitting your application.</p>
+                    <p>Check open positions and exact slot counts per role before submitting your application.</p>
                 </div>
                 <button type="button" class="btn btn-secondary" onclick="loadCompanies(true)">↻ Refresh Slots</button>
             </div>
@@ -271,7 +271,7 @@
                             <div class="card-title-row">
                                 <h3>Submit a Job Application</h3>
                             </div>
-                            <p class="subtext">Choose a company with open slots, complete your details, and attach your document link.</p>
+                            <p class="subtext">Choose a company and position with available slots, complete your details, and attach your document link.</p>
 
                             <form id="applicationForm" class="form-stack">
                                 <div class="form-group">
@@ -287,16 +287,10 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="position">Desired Job Position</label>
-                                        <select id="position" required>
-                                            <option value="">Select Position</option>
-                                            <option value="Office Staff">Office Staff</option>
-                                            <option value="IT Support">IT Support</option>
-                                            <option value="Electrician">Electrician</option>
-                                            <option value="Driver">Driver</option>
-                                            <option value="Cashier">Cashier</option>
-                                            <option value="Customer Service Representative">Customer Service Representative</option>
-                                            <option value="Warehouse Staff">Warehouse Staff</option>
+                                        <select id="position" onchange="handlePositionSelectChange()" required>
+                                            <option value="">-- Select Company First --</option>
                                         </select>
+                                        <small id="positionSlotHint" class="hint"></small>
                                     </div>
 
                                     <div class="form-group">
