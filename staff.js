@@ -3,11 +3,12 @@ const SUPABASE_URL = "https://gimpzwfwppnhdjxfpgkc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9TYz63yONQSqWaQ8TmtNfA_WyzZCorw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const ADMIN_USERNAME = "krystellepaguican@admin";
-const ADMIN_PASSWORD = "paguican2004";
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "ChangeMe123!";
 
 let allApplications = [];
 let allCompanies = [];
+let uploadedCompanyImageDataUrl = "";
 
 // ==================== TOAST & UI HELPERS ====================
 function showToast(message, type = "info") {
@@ -37,6 +38,40 @@ function togglePassword(inputId, btn) {
     const isHidden = input.type === "password";
     input.type = isHidden ? "text" : "password";
     btn.textContent = isHidden ? "Hide" : "Show";
+}
+
+function formatSlotLabel(count) {
+    const n = Number(count) || 0;
+    return `${n} ${n === 1 ? "slot" : "slots"}`;
+}
+
+function normalizePositionSlots(comp) {
+    let raw = comp.position_slots;
+    if (typeof raw === "string") {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            raw = [];
+        }
+    }
+
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map(item => ({
+            position: String(item.position || "").trim(),
+            slots: Math.max(0, Math.min(20, Number(item.slots) || 0))
+        })).filter(item => item.position);
+    }
+
+    const fallbackSlots = Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+    return [{ position: "General Staff", slots: fallbackSlots }];
+}
+
+function getTotalCompanySlots(comp) {
+    const posList = normalizePositionSlots(comp);
+    if (posList.length > 0) {
+        return Math.min(20, posList.reduce((sum, item) => sum + Number(item.slots || 0), 0));
+    }
+    return Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
 }
 
 // ==================== ADMIN AUTHENTICATION ====================
@@ -82,6 +117,64 @@ async function refreshStaffConsole() {
     await loadApplications(true);
 }
 
+// ==================== PHOTO UPLOAD & POSITION ROW BUILDER ====================
+function previewNewCompanyPhoto(event) {
+    const file = event.target.files && event.target.files[0];
+    const wrap = document.getElementById("newCompanyPhotoPreviewWrap");
+    const img = document.getElementById("newCompanyPhotoPreview");
+
+    if (!file) {
+        uploadedCompanyImageDataUrl = "";
+        wrap.classList.add("hidden");
+        img.src = "";
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const rawDataUrl = e.target.result;
+        const tempImg = new Image();
+        tempImg.onload = function() {
+            const maxWidth = 800;
+            const scale = tempImg.width > maxWidth ? maxWidth / tempImg.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(tempImg.width * scale);
+            canvas.height = Math.round(tempImg.height * scale);
+
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+
+            uploadedCompanyImageDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            img.src = uploadedCompanyImageDataUrl;
+            wrap.classList.remove("hidden");
+        };
+        tempImg.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+}
+
+function addNewPositionRow() {
+    const container = document.getElementById("newCompanyPositionsContainer");
+    const row = document.createElement("div");
+    row.className = "pos-builder-row";
+    row.innerHTML = `
+        <input type="text" class="new-pos-name" placeholder="Position (e.g., Cashier)" required>
+        <input type="number" class="new-pos-slots" min="0" max="20" value="1" placeholder="Slots" required>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="removeNewPositionRow(this)" title="Remove row">✕</button>
+    `;
+    container.appendChild(row);
+}
+
+function removeNewPositionRow(btn) {
+    const container = document.getElementById("newCompanyPositionsContainer");
+    const rows = container.querySelectorAll(".pos-builder-row");
+    if (rows.length <= 1) {
+        showToast("At least 1 position row is required.", "error");
+        return;
+    }
+    btn.closest(".pos-builder-row").remove();
+}
+
 // ==================== ADD NEW PARTNER COMPANY ====================
 document.getElementById("addCompanyForm").addEventListener("submit", async function(e) {
     e.preventDefault();
@@ -89,12 +182,37 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
     const name = document.getElementById("newCompanyName").value.trim();
     const industry = document.getElementById("newCompanyIndustry").value.trim();
     const location = document.getElementById("newCompanyLocation").value.trim();
-    const imageUrl = document.getElementById("newCompanyImage").value.trim();
     const description = document.getElementById("newCompanyDesc").value.trim();
-    const availablePositions = Number(document.getElementById("newCompanySlots").value);
 
-    if (isNaN(availablePositions) || availablePositions < 0 || availablePositions > 20) {
-        showToast("Available positions must be between 0 and 20.", "error");
+    if (!uploadedCompanyImageDataUrl) {
+        showToast("Please upload a company photo first.", "error");
+        return;
+    }
+
+    const posRows = [...document.querySelectorAll("#newCompanyPositionsContainer .pos-builder-row")];
+    const positionSlots = [];
+
+    for (const row of posRows) {
+        const posName = row.querySelector(".new-pos-name").value.trim();
+        const posSlots = Number(row.querySelector(".new-pos-slots").value);
+
+        if (!posName) continue;
+        if (isNaN(posSlots) || posSlots < 0 || posSlots > 20) {
+            showToast(`Slots for ${posName} must be between 0 and 20.`, "error");
+            return;
+        }
+
+        positionSlots.push({ position: posName, slots: posSlots });
+    }
+
+    if (positionSlots.length === 0) {
+        showToast("Please enter at least one valid job position.", "error");
+        return;
+    }
+
+    const totalSlots = positionSlots.reduce((sum, item) => sum + item.slots, 0);
+    if (totalSlots > 20) {
+        showToast("Total slots across all positions for one company cannot exceed 20.", "error");
         return;
     }
 
@@ -120,8 +238,9 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
             industry,
             location,
             description,
-            image_url: imageUrl,
-            available_positions: availablePositions
+            image_url: uploadedCompanyImageDataUrl,
+            position_slots: positionSlots,
+            available_positions: totalSlots
         }]);
 
     btn.disabled = false;
@@ -132,13 +251,21 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
         return;
     }
 
-    showToast(`${name} added to partner companies!`, "success");
+    showToast(`${name} added with ${formatSlotLabel(totalSlots)} across ${positionSlots.length} position(s)!`, "success");
     this.reset();
-    document.getElementById("newCompanySlots").value = 8;
+    uploadedCompanyImageDataUrl = "";
+    document.getElementById("newCompanyPhotoPreviewWrap").classList.add("hidden");
+    document.getElementById("newCompanyPositionsContainer").innerHTML = `
+        <div class="pos-builder-row">
+            <input type="text" class="new-pos-name" placeholder="Position (e.g., Office Staff)" required>
+            <input type="number" class="new-pos-slots" min="0" max="20" value="4" placeholder="Slots" required>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="removeNewPositionRow(this)" title="Remove row">✕</button>
+        </div>
+    `;
     await loadCompanySlots();
 });
 
-// ==================== PARTNER COMPANY AVAILABLE POSITIONS MANAGER ====================
+// ==================== PARTNER COMPANY SLOTS & DELETE MANAGER ====================
 async function loadCompanySlots() {
     const container = document.getElementById("companySlotsManager");
 
@@ -152,7 +279,10 @@ async function loadCompanySlots() {
         return;
     }
 
-    allCompanies = data || [];
+    allCompanies = (data || []).map(comp => ({
+        ...comp,
+        position_slots: normalizePositionSlots(comp)
+    }));
     renderCompanySlotsManager();
 }
 
@@ -160,21 +290,23 @@ function renderCompanySlotsManager() {
     const container = document.getElementById("companySlotsManager");
 
     if (allCompanies.length === 0) {
-        container.innerHTML = `<div class="empty-state">No companies found in database. Run database.sql in Supabase first.</div>`;
+        container.innerHTML = `<div class="empty-state">No partner companies in database. Add one above or run database.sql.</div>`;
         return;
     }
 
     container.innerHTML = allCompanies.map(comp => {
-        const slots = Number(comp.available_positions || 0);
-        let badgeClass = "badge-success";
-        let badgeText = `${slots} Open`;
+        const posList = normalizePositionSlots(comp);
+        const totalSlots = getTotalCompanySlots(comp);
 
-        if (slots <= 0) {
+        let badgeClass = "badge-success";
+        let badgeText = `${formatSlotLabel(totalSlots)} Open`;
+
+        if (totalSlots <= 0) {
             badgeClass = "badge-danger";
-            badgeText = "Full / Locked";
-        } else if (slots <= 3) {
+            badgeText = "Full / 0 slots";
+        } else if (totalSlots <= 3) {
             badgeClass = "badge-warning";
-            badgeText = `${slots} Left`;
+            badgeText = `${formatSlotLabel(totalSlots)} Left`;
         }
 
         return `
@@ -185,11 +317,31 @@ function renderCompanySlotsManager() {
                         <h4>${escapeHTML(comp.name)}</h4>
                         <span class="badge ${badgeClass}">${badgeText}</span>
                     </div>
-                    <p class="slot-industry">${escapeHTML(comp.industry)}</p>
+                    <p class="slot-industry">${escapeHTML(comp.industry)} • ${escapeHTML(comp.location)}</p>
 
-                    <div class="slot-input-row">
-                        <input type="number" id="slots-input-${comp.id}" min="0" max="20" value="${slots}" title="Set available positions (0 to 20)">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="updateCompanySlots(${comp.id})">Save</button>
+                    <div class="admin-pos-list">
+                        ${posList.map((item, idx) => `
+                            <div class="admin-pos-row">
+                                <span class="admin-pos-label">${escapeHTML(item.position)}</span>
+                                <input
+                                    type="number"
+                                    id="pos-slot-${comp.id}-${idx}"
+                                    min="0"
+                                    max="20"
+                                    value="${item.slots}"
+                                    title="Slots for ${escapeHTML(item.position)}"
+                                >
+                            </div>
+                        `).join("")}
+                    </div>
+
+                    <div class="slot-card-actions">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="updateCompanyPositionSlots(${comp.id})">
+                            Save Slots
+                        </button>
+                        <button type="button" class="btn btn-delete btn-sm" onclick="deleteCompany(${comp.id}, '${escapeHTML(comp.name)}')">
+                            Delete Company
+                        </button>
                     </div>
                 </div>
             </div>
@@ -197,31 +349,72 @@ function renderCompanySlotsManager() {
     }).join("");
 }
 
-async function updateCompanySlots(companyId) {
-    const input = document.getElementById(`slots-input-${companyId}`);
-    const newSlots = Number(input.value);
+async function updateCompanyPositionSlots(companyId) {
+    const comp = allCompanies.find(c => c.id === companyId);
+    if (!comp) return;
 
-    if (isNaN(newSlots) || newSlots < 0 || newSlots > 20) {
-        showToast("Available positions must be between 0 and 20.", "error");
+    const posList = normalizePositionSlots(comp);
+    const updatedPositions = [];
+
+    for (let i = 0; i < posList.length; i++) {
+        const input = document.getElementById(`pos-slot-${companyId}-${i}`);
+        const val = Number(input ? input.value : posList[i].slots);
+
+        if (isNaN(val) || val < 0 || val > 20) {
+            showToast(`Slots for ${posList[i].position} must be between 0 and 20.`, "error");
+            return;
+        }
+
+        updatedPositions.push({
+            position: posList[i].position,
+            slots: val
+        });
+    }
+
+    const totalSlots = updatedPositions.reduce((sum, item) => sum + item.slots, 0);
+    if (totalSlots > 20) {
+        showToast("Total slots across all positions for one company cannot exceed 20.", "error");
         return;
     }
 
     const { error } = await supabaseClient
         .from("companies")
-        .update({ available_positions: newSlots })
+        .update({
+            position_slots: updatedPositions,
+            available_positions: totalSlots
+        })
         .eq("id", companyId);
 
     if (error) {
-        showToast("Failed to update slots: " + error.message, "error");
+        showToast("Failed to update position slots: " + error.message, "error");
         return;
     }
 
     showToast(
-        newSlots === 0
-            ? "Company slots set to 0. Applications are now locked for this company."
-            : `Updated available positions to ${newSlots}!`,
+        totalSlots === 0
+            ? `${comp.name} now has 0 total slots (applications locked).`
+            : `Saved ${formatSlotLabel(totalSlots)} across positions for ${comp.name}!`,
         "success"
     );
+    await loadCompanySlots();
+}
+
+async function deleteCompany(companyId, companyName) {
+    if (!confirm(`Are you sure you want to delete "${companyName}" from partner companies?`)) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("companies")
+        .delete()
+        .eq("id", companyId);
+
+    if (error) {
+        showToast("Failed to delete company: " + error.message, "error");
+        return;
+    }
+
+    showToast(`${companyName} has been deleted.`, "success");
     await loadCompanySlots();
 }
 
