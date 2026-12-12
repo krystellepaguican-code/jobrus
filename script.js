@@ -58,6 +58,65 @@ function cycleQuote() {
     document.getElementById("quoteAuthor").textContent = assuranceQuotes[currentQuoteIndex].author;
 }
 
+// ==================== SLOT HELPERS (PER POSITION & TOTAL) ====================
+function normalizePositionSlots(comp) {
+    let raw = comp.position_slots;
+    if (typeof raw === "string") {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            raw = [];
+        }
+    }
+
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map(item => ({
+            position: String(item.position || "").trim(),
+            slots: Math.max(0, Math.min(20, Number(item.slots) || 0))
+        })).filter(item => item.position);
+    }
+
+    const fallbackSlots = Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+    return [{ position: "General Staff", slots: fallbackSlots }];
+}
+
+function getTotalCompanySlots(comp) {
+    const posList = normalizePositionSlots(comp);
+    if (posList.length > 0) {
+        return Math.min(20, posList.reduce((sum, item) => sum + Number(item.slots || 0), 0));
+    }
+    return Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+}
+
+function formatSlotLabel(count) {
+    const n = Number(count) || 0;
+    return `${n} ${n === 1 ? "slot" : "slots"}`;
+}
+
+function renderPositionSlotsHTML(posList) {
+    if (!posList || posList.length === 0) {
+        return `<div class="position-slot-list"><span style="font-size:12px; color:#64748b;">No positions listed.</span></div>`;
+    }
+
+    return `
+        <div class="position-slot-list">
+            <div class="position-slot-title">Slots per Position</div>
+            ${posList.map(item => {
+                let badgeCls = "available";
+                if (item.slots <= 0) badgeCls = "none";
+                else if (item.slots === 1) badgeCls = "last-one";
+
+                return `
+                    <div class="pos-slot-item">
+                        <span class="pos-slot-name">${escapeHTML(item.position)}</span>
+                        <span class="pos-slot-count ${badgeCls}">${formatSlotLabel(item.slots)}</span>
+                    </div>
+                `;
+            }).join("")}
+        </div>
+    `;
+}
+
 // ==================== NAVIGATION & PAGE VIEWS ====================
 function switchMainView(viewName, targetSectionId = null) {
     const homeView = document.getElementById("homeView");
@@ -192,12 +251,16 @@ async function loadCompanies(notify = false) {
         return;
     }
 
-    allCompanies = data || [];
+    allCompanies = (data || []).map(comp => ({
+        ...comp,
+        position_slots: normalizePositionSlots(comp)
+    }));
+
     renderPublicCompanies();
     populateCompanyDropdown();
 
     if (notify) {
-        showToast("Company slot availability updated!", "success");
+        showToast("Company position slots updated!", "success");
     }
 }
 
@@ -210,16 +273,18 @@ function renderPublicCompanies() {
     }
 
     grid.innerHTML = allCompanies.map(comp => {
-        const slots = Number(comp.available_positions || 0);
-        let pillClass = "open";
-        let pillText = `${slots} Positions Available`;
+        const posList = normalizePositionSlots(comp);
+        const totalSlots = getTotalCompanySlots(comp);
 
-        if (slots <= 0) {
+        let pillClass = "open";
+        let pillText = `${formatSlotLabel(totalSlots)} Total`;
+
+        if (totalSlots <= 0) {
             pillClass = "full";
-            pillText = "Not Available (Full)";
-        } else if (slots <= 3) {
+            pillText = "Not Available (0 slots)";
+        } else if (totalSlots <= 3) {
             pillClass = "low";
-            pillText = `Only ${slots} Left`;
+            pillText = `${formatSlotLabel(totalSlots)} Left`;
         }
 
         return `
@@ -233,8 +298,9 @@ function renderPublicCompanies() {
                     <div class="company-industry">${escapeHTML(comp.industry)}</div>
                     <div class="company-location">📍 ${escapeHTML(comp.location)}</div>
                     <p class="company-desc">${escapeHTML(comp.description)}</p>
+                    ${renderPositionSlotsHTML(posList)}
                     <div class="company-card-footer">
-                        ${slots > 0
+                        ${totalSlots > 0
                             ? `<button type="button" class="btn btn-primary btn-block" onclick="selectCompanyToApply('${escapeHTML(comp.name)}')">Apply to This Company</button>`
                             : `<button type="button" class="btn btn-secondary btn-block" disabled>No Slots — Wait for Updates</button>`
                         }
@@ -253,16 +319,89 @@ function populateCompanyDropdown() {
 
     select.innerHTML = `<option value="">-- Choose a Partner Company --</option>` +
         allCompanies.map(comp => {
-            const slots = Number(comp.available_positions || 0);
-            const statusText = slots > 0
-                ? `${slots} available position${slots === 1 ? "" : "s"}`
-                : "Not Available / Fully Booked";
+            const totalSlots = getTotalCompanySlots(comp);
+            const statusText = totalSlots > 0
+                ? `${formatSlotLabel(totalSlots)} available`
+                : "Not Available / 0 slots";
             return `<option value="${escapeHTML(comp.name)}">${escapeHTML(comp.name)} (${statusText})</option>`;
         }).join("");
 
-    if (currentSelection) {
+    if (currentSelection && allCompanies.some(c => c.name === currentSelection)) {
         select.value = currentSelection;
         handleCompanySelectChange();
+    } else {
+        populatePositionDropdown(null);
+    }
+}
+
+function populatePositionDropdown(comp) {
+    const posSelect = document.getElementById("position");
+    const slotHint = document.getElementById("positionSlotHint");
+    const submitBtn = document.getElementById("submitAppBtn");
+
+    if (!posSelect) return;
+
+    if (!comp) {
+        posSelect.innerHTML = `<option value="">-- Select Company First --</option>`;
+        posSelect.disabled = true;
+        if (slotHint) slotHint.textContent = "";
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+    }
+
+    const posList = normalizePositionSlots(comp);
+    posSelect.disabled = false;
+
+    posSelect.innerHTML = `<option value="">-- Select Position --</option>` +
+        posList.map(item => {
+            const label = item.slots > 0
+                ? `${item.position} (${formatSlotLabel(item.slots)})`
+                : `${item.position} (0 slots - Full)`;
+            const disabledAttr = item.slots <= 0 ? "disabled" : "";
+            return `<option value="${escapeHTML(item.position)}" ${disabledAttr}>${escapeHTML(label)}</option>`;
+        }).join("");
+
+    const firstAvailable = posList.find(item => item.slots > 0);
+    if (firstAvailable) {
+        posSelect.value = firstAvailable.position;
+    }
+
+    handlePositionSelectChange();
+}
+
+function handlePositionSelectChange() {
+    const companyName = document.getElementById("company").value;
+    const selectedPos = document.getElementById("position").value;
+    const slotHint = document.getElementById("positionSlotHint");
+    const submitBtn = document.getElementById("submitAppBtn");
+
+    const comp = allCompanies.find(c => c.name === companyName);
+    if (!comp) {
+        if (slotHint) slotHint.textContent = "";
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+    }
+
+    const posList = normalizePositionSlots(comp);
+    const totalSlots = getTotalCompanySlots(comp);
+    const matched = posList.find(p => p.position === selectedPos);
+
+    if (!matched) {
+        if (slotHint) {
+            slotHint.textContent = totalSlots > 0
+                ? "Select an available position above."
+                : "No positions have open slots for this company right now.";
+        }
+        if (submitBtn) submitBtn.disabled = totalSlots <= 0;
+        return;
+    }
+
+    if (matched.slots <= 0) {
+        if (slotHint) slotHint.textContent = `${matched.position} has 0 slots remaining.`;
+        if (submitBtn) submitBtn.disabled = true;
+    } else {
+        if (slotHint) slotHint.textContent = `${formatSlotLabel(matched.slots)} remaining for ${matched.position}.`;
+        if (submitBtn) submitBtn.disabled = false;
     }
 }
 
@@ -291,18 +430,18 @@ function selectCompanyToApply(companyName) {
 function handleCompanySelectChange() {
     const selectedName = document.getElementById("company").value;
     const previewBox = document.getElementById("selectedCompanyPreview");
-    const submitBtn = document.getElementById("submitAppBtn");
 
     const comp = allCompanies.find(item => item.name === selectedName);
 
     if (!comp) {
         previewBox.classList.add("hidden");
         previewBox.innerHTML = "";
-        submitBtn.disabled = false;
+        populatePositionDropdown(null);
         return;
     }
 
-    const slots = Number(comp.available_positions || 0);
+    const posList = normalizePositionSlots(comp);
+    const totalSlots = getTotalCompanySlots(comp);
     previewBox.classList.remove("hidden");
 
     previewBox.innerHTML = `
@@ -311,21 +450,18 @@ function handleCompanySelectChange() {
             <h4>${escapeHTML(comp.name)}</h4>
             <p><strong>Industry:</strong> ${escapeHTML(comp.industry)} • <strong>Location:</strong> ${escapeHTML(comp.location)}</p>
             <p style="margin-top:6px; color:#475569;">${escapeHTML(comp.description)}</p>
-            <p style="margin-top:8px;">
-                <strong>Available Positions:</strong>
-                <span class="badge ${slots > 0 ? "badge-success" : "badge-danger"}">
-                    ${slots > 0 ? `${slots} Open Slot${slots === 1 ? "" : "s"}` : "0 Slots Remaining"}
-                </span>
-            </p>
-            ${slots <= 0 ? `
+            <div style="margin-top:10px;">
+                ${renderPositionSlotsHTML(posList)}
+            </div>
+            ${totalSlots <= 0 ? `
                 <div class="preview-status-alert">
-                    This company is currently not available because all positions have been filled. Please wait for further updates when new job openings become available.
+                    This company is currently not available because all position slots are 0. Please wait for further updates when new job openings become available.
                 </div>
             ` : ""}
         </div>
     `;
 
-    submitBtn.disabled = slots <= 0;
+    populatePositionDropdown(comp);
 }
 
 // ==================== REGISTER & LOGIN (USERNAME-BASED) ====================
@@ -650,7 +786,7 @@ function formatDateTime(value) {
     });
 }
 
-// ==================== SUBMIT JOB APPLICATION & DECREMENT SLOTS ====================
+// ==================== SUBMIT JOB APPLICATION & DECREMENT POSITION SLOT ====================
 document.getElementById("applicationForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
@@ -667,6 +803,7 @@ document.getElementById("applicationForm").addEventListener("submit", async func
     }
 
     const companyName = document.getElementById("company").value;
+    const selectedPosition = document.getElementById("position").value;
     const btn = document.getElementById("submitAppBtn");
     btn.disabled = true;
     btn.textContent = "Checking Available Slots...";
@@ -677,10 +814,21 @@ document.getElementById("applicationForm").addEventListener("submit", async func
         .eq("name", companyName)
         .maybeSingle();
 
-    if (compError || !compData || Number(compData.available_positions) <= 0) {
+    if (compError || !compData) {
         btn.disabled = false;
         btn.textContent = "Submit Application";
-        showToast("Sorry, this company has no remaining available positions right now. Please wait for updates.", "error");
+        showToast("Company not found. Please refresh and try again.", "error");
+        await loadCompanies(false);
+        return;
+    }
+
+    const posList = normalizePositionSlots(compData);
+    const targetIdx = posList.findIndex(p => p.position === selectedPosition);
+
+    if (targetIdx === -1 || posList[targetIdx].slots <= 0) {
+        btn.disabled = false;
+        btn.textContent = "Submit Application";
+        showToast(`Sorry, ${selectedPosition} at ${companyName} has 0 slots remaining.`, "error");
         await loadCompanies(false);
         return;
     }
@@ -693,7 +841,7 @@ document.getElementById("applicationForm").addEventListener("submit", async func
         username: user.username,
         phone: user.phone,
         company: companyName,
-        position: document.getElementById("position").value,
+        position: selectedPosition,
         education: document.getElementById("education").value,
         experience: document.getElementById("experience").value.trim(),
         address: document.getElementById("address").value.trim(),
@@ -717,16 +865,21 @@ document.getElementById("applicationForm").addEventListener("submit", async func
         return;
     }
 
-    const updatedSlots = Math.max(0, Number(compData.available_positions) - 1);
+    posList[targetIdx].slots = Math.max(0, posList[targetIdx].slots - 1);
+    const updatedTotal = Math.min(20, posList.reduce((sum, item) => sum + Number(item.slots || 0), 0));
+
     await supabaseClient
         .from("companies")
-        .update({ available_positions: updatedSlots })
+        .update({
+            position_slots: posList,
+            available_positions: updatedTotal
+        })
         .eq("id", compData.id);
 
     btn.disabled = false;
     btn.textContent = "Submit Application";
 
-    showToast("Application submitted! JOB R US will handle your documents and notify you of updates.", "success");
+    showToast(`Application submitted for ${selectedPosition}! JOB R US will handle your documents and notify you of updates.`, "success");
     this.reset();
     document.getElementById("selectedCompanyPreview").classList.add("hidden");
 
