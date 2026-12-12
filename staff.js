@@ -58,20 +58,20 @@ function normalizePositionSlots(comp) {
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map(item => ({
             position: String(item.position || "").trim(),
-            slots: Math.max(0, Math.min(20, Number(item.slots) || 0))
+            slots: Math.max(0, Math.floor(Number(item.slots) || 0))
         })).filter(item => item.position);
     }
 
-    const fallbackSlots = Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+    const fallbackSlots = Math.max(0, Math.floor(Number(comp.available_positions) || 0));
     return [{ position: "General Staff", slots: fallbackSlots }];
 }
 
 function getTotalCompanySlots(comp) {
     const posList = normalizePositionSlots(comp);
     if (posList.length > 0) {
-        return Math.min(20, posList.reduce((sum, item) => sum + Number(item.slots || 0), 0));
+        return posList.reduce((sum, item) => sum + Math.max(0, Math.floor(Number(item.slots) || 0)), 0);
     }
-    return Math.max(0, Math.min(20, Number(comp.available_positions) || 0));
+    return Math.max(0, Math.floor(Number(comp.available_positions) || 0));
 }
 
 // ==================== ADMIN AUTHENTICATION ====================
@@ -158,8 +158,8 @@ function addNewPositionRow() {
     const row = document.createElement("div");
     row.className = "pos-builder-row";
     row.innerHTML = `
-        <input type="text" class="new-pos-name" placeholder="Position (e.g., Cashier)" required>
-        <input type="number" class="new-pos-slots" min="0" max="20" value="1" placeholder="Slots" required>
+        <input type="text" class="new-pos-name" placeholder="Position (e.g., Bagger / Helper)" required>
+        <input type="number" class="new-pos-slots" min="0" step="1" value="1" placeholder="Slots" required>
         <button type="button" class="btn btn-secondary btn-sm" onclick="removeNewPositionRow(this)" title="Remove row">✕</button>
     `;
     container.appendChild(row);
@@ -197,12 +197,12 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
         const posSlots = Number(row.querySelector(".new-pos-slots").value);
 
         if (!posName) continue;
-        if (isNaN(posSlots) || posSlots < 0 || posSlots > 20) {
-            showToast(`Slots for ${posName} must be between 0 and 20.`, "error");
+        if (isNaN(posSlots) || posSlots < 0) {
+            showToast(`Slots for ${posName} must be 0 or higher.`, "error");
             return;
         }
 
-        positionSlots.push({ position: posName, slots: posSlots });
+        positionSlots.push({ position: posName, slots: Math.floor(posSlots) });
     }
 
     if (positionSlots.length === 0) {
@@ -211,10 +211,6 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
     }
 
     const totalSlots = positionSlots.reduce((sum, item) => sum + item.slots, 0);
-    if (totalSlots > 20) {
-        showToast("Total slots across all positions for one company cannot exceed 20.", "error");
-        return;
-    }
 
     const { data: existingComp } = await supabaseClient
         .from("companies")
@@ -257,8 +253,8 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
     document.getElementById("newCompanyPhotoPreviewWrap").classList.add("hidden");
     document.getElementById("newCompanyPositionsContainer").innerHTML = `
         <div class="pos-builder-row">
-            <input type="text" class="new-pos-name" placeholder="Position (e.g., Office Staff)" required>
-            <input type="number" class="new-pos-slots" min="0" max="20" value="4" placeholder="Slots" required>
+            <input type="text" class="new-pos-name" placeholder="Position (e.g., Cashier)" required>
+            <input type="number" class="new-pos-slots" min="0" step="1" value="4" placeholder="Slots" required>
             <button type="button" class="btn btn-secondary btn-sm" onclick="removeNewPositionRow(this)" title="Remove row">✕</button>
         </div>
     `;
@@ -327,7 +323,7 @@ function renderCompanySlotsManager() {
                                     type="number"
                                     id="pos-slot-${comp.id}-${idx}"
                                     min="0"
-                                    max="20"
+                                    step="1"
                                     value="${item.slots}"
                                     title="Slots for ${escapeHTML(item.position)}"
                                 >
@@ -360,22 +356,18 @@ async function updateCompanyPositionSlots(companyId) {
         const input = document.getElementById(`pos-slot-${companyId}-${i}`);
         const val = Number(input ? input.value : posList[i].slots);
 
-        if (isNaN(val) || val < 0 || val > 20) {
-            showToast(`Slots for ${posList[i].position} must be between 0 and 20.`, "error");
+        if (isNaN(val) || val < 0) {
+            showToast(`Slots for ${posList[i].position} must be 0 or higher.`, "error");
             return;
         }
 
         updatedPositions.push({
             position: posList[i].position,
-            slots: val
+            slots: Math.floor(val)
         });
     }
 
     const totalSlots = updatedPositions.reduce((sum, item) => sum + item.slots, 0);
-    if (totalSlots > 20) {
-        showToast("Total slots across all positions for one company cannot exceed 20.", "error");
-        return;
-    }
 
     const { error } = await supabaseClient
         .from("companies")
