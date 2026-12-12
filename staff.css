@@ -1,0 +1,225 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #333;
+}
+
+header {
+    background: #123c69;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin-bottom: 5px;
+}
+
+.container {
+    width: 92%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+}
+
+h2, h3 {
+    color: #123c69;
+    margin-bottom: 15px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+button, .btn-link {
+    background: #123c69;
+    color: white;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 4px 0;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:hover, .btn-link:hover {
+    background: #1d5b96;
+}
+
+.hidden {
+    display: none;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.logout {
+    background: #c0392b;
+}
+
+.logout:hover {
+    background: #a93226;
+}
+
+.back-link {
+    margin-top: 15px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.summary-card {
+    background: #e7f0fa;
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.summary-card h3 {
+    font-size: 28px;
+}
+
+.applicant-card {
+    background: #f8fafc;
+    border: 1px solid #ddd;
+    border-left: 5px solid #123c69;
+    border-radius: 7px;
+    padding: 18px;
+    margin: 18px 0;
+    line-height: 1.7;
+}
+
+.applicant-card input,
+.applicant-card select,
+.applicant-card textarea {
+    margin-bottom: 10px;
+}
+
+.applicant-card label {
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.approve {
+    background: #1e8449;
+}
+
+.approve:hover {
+    background: #196f3d;
+}
+
+.reject {
+    background: #c0392b;
+}
+
+.reject:hover {
+    background: #a93226;
+}
+
+.forward {
+    background: #0e6251;
+}
+
+.forward:hover {
+    background: #0b5345;
+}
+
+.email-button {
+    background: #7b4ca0;
+}
+
+.email-button:hover {
+    background: #683d8a;
+}
+
+.status-text {
+    display: inline-block;
+    background: #dbeafe;
+    color: #123c69;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-weight: bold;
+}
+
+a {
+    color: #123c69;
+}
+
+footer {
+    background: #123c69;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 40px;
+}
+
+@media (max-width: 750px) {
+    .summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .container {
+        width: 95%;
+    }
+
+    .summary {
+        grid-template-columns: 1fr;
+    }
+
+    .heading {
+        align-items: flex-start;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}

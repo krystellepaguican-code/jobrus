@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB R US - Staff Dashboard</title>
+    <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+
+<header>
+    <h1>JOB R US</h1>
+    <p>Staff Administration Portal</p>
+</header>
+
+<main class="container">
+
+    <!-- Hidden automatically once Staff logs in -->
+    <section id="staffLogin" class="panel">
+        <h2>Staff Login</h2>
+
+        <form id="staffLoginForm">
+            <input type="email" id="staffEmail" placeholder="Staff Email" required>
+            <input type="password" id="staffPassword" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <p class="back-link">
+            <a href="index.html">Back to Applicant Website (Home)</a>
+        </p>
+    </section>
+
+    <!-- Shown only when Staff is logged in -->
+    <section id="staffDashboard" class="panel hidden">
+        <div class="heading">
+            <div>
+                <h2>Staff Dashboard</h2>
+                <p>Manage Job Applications</p>
+            </div>
+            <div class="nav-actions">
+                <a href="index.html" class="btn-link">Home</a>
+                <button class="logout" onclick="staffLogout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card">
+                <h3 id="totalCount">0</h3>
+                <p>Total Applications</p>
+            </div>
+
+            <div class="summary-card">
+                <h3 id="pendingCount">0</h3>
+                <p>Pending</p>
+            </div>
+
+            <div class="summary-card">
+                <h3 id="approvedCount">0</h3>
+                <p>Approved / Forwarded</p>
+            </div>
+
+            <div class="summary-card">
+                <h3 id="rejectedCount">0</h3>
+                <p>Rejected</p>
+            </div>
+        </div>
+
+        <h3>Applicant Applications</h3>
+
+        <input type="text" id="searchInput" placeholder="Search applicant, email, position, or company..." oninput="filterApplications()">
+
+        <div id="applicationsList"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 JOB R US | Staff Administration</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="staff.js"></script>
+</body>
+</html>

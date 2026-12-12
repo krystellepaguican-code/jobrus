@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOB R US - Job Application System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+    <h1>JOB R US</h1>
+    <p>Your Future Starts Here</p>
+</header>
+
+<main class="container">
+
+    <!-- Shown only when Staff is currently logged in -->
+    <section id="staffSessionNotice" class="panel hidden">
+        <div class="dashboard-heading">
+            <div>
+                <h2>Staff Account Active</h2>
+                <p>You are currently logged in as Staff (<span id="activeStaffEmail"></span>).</p>
+            </div>
+            <div class="nav-actions">
+                <a href="staff.html" class="btn-link">Go to Staff Dashboard</a>
+                <button class="logout" onclick="logoutStaffFromHome()">Logout</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shown only when NO ONE is logged in -->
+    <section id="authSection" class="panel">
+        <h2>Applicant Account</h2>
+
+        <div class="tabs">
+            <button type="button" onclick="showForm('login')">Login</button>
+            <button type="button" onclick="showForm('register')">Register</button>
+        </div>
+
+        <form id="loginForm">
+            <h3>Applicant Login</h3>
+            <input type="email" id="loginEmail" placeholder="Email Address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+            <h3>Create Account</h3>
+            <input type="text" id="regName" placeholder="Full Name" required>
+            <input type="email" id="regEmail" placeholder="Email Address" required>
+            <input type="password" id="regPassword" placeholder="Password" required>
+            <input type="text" id="regPhone" placeholder="Phone Number" required>
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p class="staff-link">
+            Are you a staff member?
+            <a href="staff.html">Staff Login</a>
+        </p>
+    </section>
+
+    <!-- Shown only when Applicant is logged in -->
+    <section id="dashboard" class="panel hidden">
+        <div class="dashboard-heading">
+            <div>
+                <h2>Applicant Dashboard</h2>
+                <p>Welcome, <span id="welcomeName"></span>!</p>
+            </div>
+            <button class="logout" onclick="logout()">Logout</button>
+        </div>
+
+        <h3>My Account Information</h3>
+        <div id="profileInfo" class="info-box"></div>
+
+        <hr>
+
+        <h3>Apply for a Job</h3>
+
+        <form id="applicationForm">
+            <label>Company</label>
+            <select id="company" required>
+                <option value="">Select Company</option>
+                <option value="ABC Corporation">ABC Corporation</option>
+                <option value="XYZ Company">XYZ Company</option>
+                <option value="Global Services">Global Services</option>
+                <option value="Prime Solutions">Prime Solutions</option>
+            </select>
+
+            <label>Job Position</label>
+            <select id="position" required>
+                <option value="">Select Job Position</option>
+                <option value="Office Staff">Office Staff</option>
+                <option value="IT Support">IT Support</option>
+                <option value="Electrician">Electrician</option>
+                <option value="Driver">Driver</option>
+                <option value="Cashier">Cashier</option>
+                <option value="Customer Service Representative">Customer Service Representative</option>
+                <option value="Warehouse Staff">Warehouse Staff</option>
+            </select>
+
+            <label>Highest Educational Attainment</label>
+            <select id="education" required>
+                <option value="">Select Education</option>
+                <option value="High School Graduate">High School Graduate</option>
+                <option value="Senior High School Graduate">Senior High School Graduate</option>
+                <option value="College Level">College Level</option>
+                <option value="College Graduate">College Graduate</option>
+                <option value="Vocational Graduate">Vocational Graduate</option>
+            </select>
+
+            <label>Work Experience</label>
+            <textarea id="experience" placeholder="Describe your work experience..." required></textarea>
+
+            <label>Address</label>
+            <textarea id="address" placeholder="Enter your complete address..." required></textarea>
+
+            <label>Required Documents / Resume Link (Google Drive / OneDrive URL)</label>
+            <input type="url" id="documents" placeholder="https://drive.google.com/..." required>
+
+            <button type="submit">Submit Application</button>
+        </form>
+
+        <hr>
+
+        <h3>My Application Progress</h3>
+        <div id="myApplications"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 JOB R US | Online Job Application System</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
