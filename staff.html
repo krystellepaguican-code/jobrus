@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JOB R US - Staff Administration Portal</title>
+    <title>JOB R US - Admin Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
             <div class="brand-badge">JR</div>
             <div>
                 <span class="brand-title">JOB R US</span>
-                <span class="brand-tag">Staff Administration Portal</span>
+                <span class="brand-tag">Admin Control Portal</span>
             </div>
         </a>
         <div class="nav-right">
@@ -31,37 +31,37 @@
 <header class="hero">
     <div class="hero-inner center-text">
         <span class="hero-eyebrow">RECRUITMENT OPERATIONS &amp; PLACEMENT CONTROL</span>
-        <h1>Staff Administration Dashboard</h1>
-        <p>Manage company job slot quotas, review applicant credentials, and send automated status updates.</p>
+        <h1>Admin Administration Dashboard</h1>
+        <p>Add partner companies, manage available job slots, review applicant credentials, and send automated status updates.</p>
     </div>
 </header>
 
 <main class="container">
 
-    <!-- Staff Login Card (Hidden automatically once signed in) -->
+    <!-- Admin Login Card (Hidden automatically once signed in) -->
     <section id="staffLogin" class="auth-wrapper">
         <div class="card auth-card">
             <div class="auth-header">
-                <span class="badge badge-info">Authorized Access Only</span>
-                <h2>Staff Sign In</h2>
-                <p>Enter your recruitment staff credentials to manage applications and company slots.</p>
+                <span class="badge badge-info">Authorized Admin Access</span>
+                <h2>Admin Sign In</h2>
+                <p>Enter your admin username and password to manage companies and applications.</p>
             </div>
 
             <form id="staffLoginForm" class="form-stack">
                 <div class="form-group">
-                    <label for="staffEmail">Staff Email</label>
-                    <input type="email" id="staffEmail" placeholder="staff@job-r-us.local" required>
+                    <label for="staffUsername">Admin Username</label>
+                    <input type="text" id="staffUsername" placeholder="Enter admin username" autocomplete="username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="staffPassword">Password</label>
                     <div class="password-wrap">
-                        <input type="password" id="staffPassword" placeholder="Enter staff password" required>
+                        <input type="password" id="staffPassword" placeholder="Enter admin password" autocomplete="current-password" required>
                         <button type="button" class="toggle-pass" onclick="togglePassword('staffPassword', this)">Show</button>
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Sign In to Staff Console</button>
+                <button type="submit" class="btn btn-primary btn-block">Sign In to Admin Console</button>
             </form>
 
             <div class="auth-footer">
@@ -70,15 +70,15 @@
         </div>
     </section>
 
-    <!-- Staff Dashboard (Shown only when Staff is logged in) -->
+    <!-- Admin Dashboard (Shown only when Admin is logged in) -->
     <section id="staffDashboard" class="hidden">
 
         <!-- Session Header Bar -->
         <div class="card welcome-bar">
             <div>
-                <span class="badge badge-info">Active Staff Session</span>
-                <h2>Recruitment Screening Console</h2>
-                <p>Signed in as <strong id="staffUserLabel">staff@job-r-us.local</strong></p>
+                <span class="badge badge-info">Active Admin Session</span>
+                <h2>Recruitment Screening &amp; Company Console</h2>
+                <p>Signed in as <strong id="staffUserLabel">@admin</strong></p>
             </div>
             <div class="btn-group">
                 <button type="button" class="btn btn-secondary" onclick="refreshStaffConsole()">↻ Refresh All Data</button>
@@ -110,6 +110,57 @@
             </div>
         </div>
 
+        <!-- Add New Partner Company Form -->
+        <section class="card">
+            <div class="card-title-row">
+                <div>
+                    <h3>Add New Partner Company</h3>
+                    <p class="subtext" style="margin-bottom: 0;">Register a new partner company with its photo, details, and initial available positions (0–20).</p>
+                </div>
+            </div>
+
+            <form id="addCompanyForm" class="form-stack" style="margin-top: 14px;">
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label for="newCompanyName">Company Name</label>
+                        <input type="text" id="newCompanyName" placeholder="e.g., Horizon Builders Corp." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newCompanyIndustry">Industry / Sector</label>
+                        <input type="text" id="newCompanyIndustry" placeholder="e.g., Construction & Engineering" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newCompanyLocation">Location / Branch</label>
+                        <input type="text" id="newCompanyLocation" placeholder="e.g., Tagum & Davao" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="newCompanyImage">Company Image File or URL</label>
+                        <input type="text" id="newCompanyImage" placeholder="e.g., horizon-company.jpg or https://..." required>
+                        <small class="hint">Tip: If using a local image in your project folder, type its exact filename like <code>horizon-company.jpg</code>.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newCompanySlots">Available Positions (0 to 20)</label>
+                        <input type="number" id="newCompanySlots" min="0" max="20" value="8" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="newCompanyDesc">Company Description</label>
+                    <textarea id="newCompanyDesc" class="short-textarea" placeholder="Short description of the company and roles they accept..." required></textarea>
+                </div>
+
+                <div>
+                    <button type="submit" id="addCompanyBtn" class="btn btn-primary">+ Add Partner Company</button>
+                </div>
+            </form>
+        </section>
+
         <!-- Partner Company Available Positions Manager -->
         <section class="card">
             <div class="card-title-row">
@@ -117,7 +168,6 @@
                     <h3>Partner Company Available Positions (Max: 20 Slots)</h3>
                     <p class="subtext">Update open job positions for each partner company. Setting slots to <strong>0</strong> automatically locks applications for that company until reopened.</p>
                 </div>
-                <button type="button" class="btn btn-secondary" onclick="randomizeAllCompanySlots()">🎲 Randomize Slots (3–20)</button>
             </div>
 
             <div id="companySlotsManager" class="company-slots-grid">
@@ -135,7 +185,7 @@
             </div>
 
             <div class="filter-row">
-                <input type="text" id="searchInput" placeholder="Search by applicant name, email, position, or company..." oninput="filterApplications()">
+                <input type="text" id="searchInput" placeholder="Search by applicant name, username, position, or company..." oninput="filterApplications()">
                 <select id="statusFilterStaff" onchange="filterApplications()">
                     <option value="ALL">All Application Statuses</option>
                     <option value="Pending">Pending</option>
@@ -155,7 +205,7 @@
 </main>
 
 <footer>
-    <p>© 2026 <strong>JOB R US</strong> • Staff Administration &amp; Recruitment Portal</p>
+    <p>© 2026 <strong>JOB R US</strong> • Admin Administration &amp; Recruitment Portal</p>
 </footer>
 
 <div id="toastContainer" class="toast-container"></div>
