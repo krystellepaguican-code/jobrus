@@ -3,8 +3,8 @@ const SUPABASE_URL = "https://gimpzwfwppnhdjxfpgkc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9TYz63yONQSqWaQ8TmtNfA_WyzZCorw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "ChangeMe123!";
+const ADMIN_USERNAME = "krystellepaguican@admin";
+const ADMIN_PASSWORD = "paguican2004";
 
 let allApplications = [];
 let allCompanies = [];
