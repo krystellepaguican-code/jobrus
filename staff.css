@@ -37,7 +37,6 @@ body {
     display: none !important;
 }
 
-/* ==================== NAVBAR ==================== */
 .navbar {
     background: rgba(15, 23, 42, 0.96);
     backdrop-filter: blur(10px);
@@ -110,7 +109,6 @@ body {
     color: white;
 }
 
-/* ==================== HERO ==================== */
 .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
     color: white;
@@ -150,7 +148,6 @@ body {
     font-size: 15px;
 }
 
-/* ==================== CONTAINER & CARDS ==================== */
 .container {
     width: 92%;
     max-width: 1240px;
@@ -167,7 +164,6 @@ body {
     margin-bottom: 22px;
 }
 
-/* ==================== ADMIN LOGIN ==================== */
 .auth-wrapper {
     max-width: 470px;
     margin: 0 auto;
@@ -272,7 +268,6 @@ textarea {
     display: block;
 }
 
-/* Position Builder in Add Company Form */
 .pos-builder-list {
     display: flex;
     flex-direction: column;
@@ -337,7 +332,6 @@ textarea {
     text-decoration: underline;
 }
 
-/* ==================== BUTTONS ==================== */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -402,7 +396,6 @@ textarea {
     align-items: center;
 }
 
-/* ==================== WELCOME BAR & BADGES ==================== */
 .welcome-bar {
     display: flex;
     justify-content: space-between;
@@ -435,7 +428,6 @@ textarea {
 .badge-warning { background: #fef3c7; color: #92400e; }
 .badge-danger { background: #fee2e2; color: #991b1b; }
 
-/* ==================== STATS GRID ==================== */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -491,7 +483,6 @@ textarea {
     margin-bottom: 14px;
 }
 
-/* ==================== PARTNER COMPANY SLOTS & DELETE MANAGER ==================== */
 .company-slots-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -580,7 +571,6 @@ textarea {
     border-top: 1px solid var(--border);
 }
 
-/* ==================== FILTER & APPLICANT CARDS ==================== */
 .filter-card {
     padding: 20px 24px;
 }
@@ -716,7 +706,6 @@ textarea {
     font-size: 14px;
 }
 
-/* ==================== TOAST & FOOTER ==================== */
 .toast-container {
     position: fixed;
     bottom: 22px;
@@ -757,7 +746,6 @@ footer {
     margin-top: auto;
 }
 
-/* ==================== RESPONSIVE ==================== */
 @media (max-width: 1024px) {
     .company-slots-grid {
         grid-template-columns: repeat(2, 1fr);
