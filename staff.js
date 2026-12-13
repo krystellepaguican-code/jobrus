@@ -1,10 +1,12 @@
-// Replace SUPABASE_ANON_KEY with your active key from gimpzwfwppnhdjxfpgkc
 const SUPABASE_URL = "https://gimpzwfwppnhdjxfpgkc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9TYz63yONQSqWaQ8TmtNfA_WyzZCorw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const ADMIN_USERNAME = "krystellepaguican@admin";
 const ADMIN_PASSWORD = "paguican2004";
+
+const EYE_OPEN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYE_OFF_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>`;
 
 let allApplications = [];
 let allCompanies = [];
@@ -37,7 +39,9 @@ function togglePassword(inputId, btn) {
     const input = document.getElementById(inputId);
     const isHidden = input.type === "password";
     input.type = isHidden ? "text" : "password";
-    btn.textContent = isHidden ? "Hide" : "Show";
+    btn.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+    btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    btn.title = isHidden ? "Hide password" : "Show password";
 }
 
 function formatSlotLabel(count) {
@@ -261,7 +265,7 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
     await loadCompanySlots();
 });
 
-// ==================== PARTNER COMPANY SLOTS & DELETE MANAGER ====================
+// ==================== PARTNER COMPANY SLOTS, ADD/REMOVE POSITION & DELETE MANAGER ====================
 async function loadCompanySlots() {
     const container = document.getElementById("companySlotsManager");
 
@@ -319,16 +323,46 @@ function renderCompanySlotsManager() {
                         ${posList.map((item, idx) => `
                             <div class="admin-pos-row">
                                 <span class="admin-pos-label">${escapeHTML(item.position)}</span>
-                                <input
-                                    type="number"
-                                    id="pos-slot-${comp.id}-${idx}"
-                                    min="0"
-                                    step="1"
-                                    value="${item.slots}"
-                                    title="Slots for ${escapeHTML(item.position)}"
-                                >
+                                <div class="admin-pos-controls">
+                                    <input
+                                        type="number"
+                                        id="pos-slot-${comp.id}-${idx}"
+                                        min="0"
+                                        step="1"
+                                        value="${item.slots}"
+                                        title="Slots for ${escapeHTML(item.position)}"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="btn-remove-pos"
+                                        onclick="removePositionFromCompany(${comp.id}, ${idx})"
+                                        title="Remove ${escapeHTML(item.position)}"
+                                    >✕</button>
+                                </div>
                             </div>
                         `).join("")}
+                    </div>
+
+                    <div class="existing-add-pos-box">
+                        <input
+                            type="text"
+                            id="new-pos-name-${comp.id}"
+                            placeholder="Add new position..."
+                        >
+                        <input
+                            type="number"
+                            id="new-pos-slots-${comp.id}"
+                            min="0"
+                            step="1"
+                            value="1"
+                            placeholder="Slots"
+                            title="Slots for new position"
+                        >
+                        <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            onclick="addPositionToCompany(${comp.id})"
+                        >+ Add</button>
                     </div>
 
                     <div class="slot-card-actions">
@@ -345,9 +379,9 @@ function renderCompanySlotsManager() {
     }).join("");
 }
 
-async function updateCompanyPositionSlots(companyId) {
+function readCurrentCardPositions(companyId) {
     const comp = allCompanies.find(c => c.id === companyId);
-    if (!comp) return;
+    if (!comp) return null;
 
     const posList = normalizePositionSlots(comp);
     const updatedPositions = [];
@@ -358,7 +392,7 @@ async function updateCompanyPositionSlots(companyId) {
 
         if (isNaN(val) || val < 0) {
             showToast(`Slots for ${posList[i].position} must be 0 or higher.`, "error");
-            return;
+            return null;
         }
 
         updatedPositions.push({
@@ -366,6 +400,108 @@ async function updateCompanyPositionSlots(companyId) {
             slots: Math.floor(val)
         });
     }
+
+    return updatedPositions;
+}
+
+async function addPositionToCompany(companyId) {
+    const comp = allCompanies.find(c => c.id === companyId);
+    if (!comp) return;
+
+    const nameInput = document.getElementById(`new-pos-name-${companyId}`);
+    const slotsInput = document.getElementById(`new-pos-slots-${companyId}`);
+
+    const newPosName = nameInput ? nameInput.value.trim() : "";
+    const newPosSlots = Number(slotsInput ? slotsInput.value : 0);
+
+    if (!newPosName) {
+        showToast("Please enter a position name to add.", "error");
+        if (nameInput) nameInput.focus();
+        return;
+    }
+
+    if (isNaN(newPosSlots) || newPosSlots < 0) {
+        showToast("Slots for the new position must be 0 or higher.", "error");
+        return;
+    }
+
+    const currentPositions = readCurrentCardPositions(companyId);
+    if (!currentPositions) return;
+
+    if (currentPositions.some(p => p.position.toLowerCase() === newPosName.toLowerCase())) {
+        showToast(`"${newPosName}" already exists under ${comp.name}.`, "error");
+        return;
+    }
+
+    currentPositions.push({
+        position: newPosName,
+        slots: Math.floor(newPosSlots)
+    });
+
+    const totalSlots = currentPositions.reduce((sum, item) => sum + item.slots, 0);
+
+    const { error } = await supabaseClient
+        .from("companies")
+        .update({
+            position_slots: currentPositions,
+            available_positions: totalSlots
+        })
+        .eq("id", companyId);
+
+    if (error) {
+        showToast("Failed to add position: " + error.message, "error");
+        return;
+    }
+
+    showToast(`Added "${newPosName}" (${formatSlotLabel(Math.floor(newPosSlots))}) to ${comp.name}!`, "success");
+    await loadCompanySlots();
+}
+
+async function removePositionFromCompany(companyId, posIndex) {
+    const comp = allCompanies.find(c => c.id === companyId);
+    if (!comp) return;
+
+    const currentPositions = readCurrentCardPositions(companyId);
+    if (!currentPositions) return;
+
+    if (currentPositions.length <= 1) {
+        showToast("At least 1 position must remain for a partner company.", "error");
+        return;
+    }
+
+    const targetPos = currentPositions[posIndex];
+    if (!targetPos) return;
+
+    if (!confirm(`Remove "${targetPos.position}" from ${comp.name}?`)) {
+        return;
+    }
+
+    currentPositions.splice(posIndex, 1);
+    const totalSlots = currentPositions.reduce((sum, item) => sum + item.slots, 0);
+
+    const { error } = await supabaseClient
+        .from("companies")
+        .update({
+            position_slots: currentPositions,
+            available_positions: totalSlots
+        })
+        .eq("id", companyId);
+
+    if (error) {
+        showToast("Failed to remove position: " + error.message, "error");
+        return;
+    }
+
+    showToast(`Removed "${targetPos.position}" from ${comp.name}.`, "success");
+    await loadCompanySlots();
+}
+
+async function updateCompanyPositionSlots(companyId) {
+    const comp = allCompanies.find(c => c.id === companyId);
+    if (!comp) return;
+
+    const updatedPositions = readCurrentCardPositions(companyId);
+    if (!updatedPositions) return;
 
     const totalSlots = updatedPositions.reduce((sum, item) => sum + item.slots, 0);
 
