@@ -1435,6 +1435,39 @@ footer {
 .toast.error { background: var(--danger); }
 .toast.info { background: var(--primary); }
 
+@media (min-width: 769px) {
+    .company-desc {
+        width: 92%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .preview-body p {
+        width: 94%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .about-card-body p {
+        width: 92%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .inspiration-box {
+        max-width: 90%;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 18px 26px;
+    }
+
+    .inspiration-box p {
+        width: 94%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
 @media (max-width: 960px) {
     .hero-grid,
     .dashboard-grid,
