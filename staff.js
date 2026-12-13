@@ -12,7 +12,6 @@ let allApplications = [];
 let allCompanies = [];
 let uploadedCompanyImageDataUrl = "";
 
-// ==================== TOAST & UI HELPERS ====================
 function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     const toast = document.createElement("div");
@@ -78,7 +77,6 @@ function getTotalCompanySlots(comp) {
     return Math.max(0, Math.floor(Number(comp.available_positions) || 0));
 }
 
-// ==================== ADMIN AUTHENTICATION ====================
 document.getElementById("staffLoginForm").addEventListener("submit", function(e) {
     e.preventDefault();
 
@@ -121,7 +119,6 @@ async function refreshStaffConsole() {
     await loadApplications(true);
 }
 
-// ==================== PHOTO UPLOAD & POSITION ROW BUILDER ====================
 function previewNewCompanyPhoto(event) {
     const file = event.target.files && event.target.files[0];
     const wrap = document.getElementById("newCompanyPhotoPreviewWrap");
@@ -179,7 +176,6 @@ function removeNewPositionRow(btn) {
     btn.closest(".pos-builder-row").remove();
 }
 
-// ==================== ADD NEW PARTNER COMPANY ====================
 document.getElementById("addCompanyForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
@@ -265,7 +261,6 @@ document.getElementById("addCompanyForm").addEventListener("submit", async funct
     await loadCompanySlots();
 });
 
-// ==================== PARTNER COMPANY SLOTS, ADD/REMOVE POSITION & DELETE MANAGER ====================
 async function loadCompanySlots() {
     const container = document.getElementById("companySlotsManager");
 
@@ -546,7 +541,6 @@ async function deleteCompany(companyId, companyName) {
     await loadCompanySlots();
 }
 
-// ==================== APPLICATIONS MANAGEMENT & NOTIFICATIONS ====================
 async function loadApplications(notify = false) {
     const container = document.getElementById("applicationsList");
     container.innerHTML = `<div class="empty-state">Loading applications from Supabase...</div>`;
