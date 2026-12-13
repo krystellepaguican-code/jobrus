@@ -24,7 +24,6 @@ const assuranceQuotes = [
     }
 ];
 
-// ==================== TOAST & UI HELPERS ====================
 function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     const toast = document.createElement("div");
@@ -464,7 +463,6 @@ function handleCompanySelectChange() {
     populatePositionDropdown(comp);
 }
 
-// ==================== REGISTER & LOGIN (USERNAME-BASED) ====================
 document.getElementById("registerForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
@@ -957,7 +955,6 @@ function formatDocLink(url) {
     return escapeHTML(url);
 }
 
-// Initialize page on load
 loadCompanies(false);
 
 if (localStorage.getItem("jobAdminLoggedIn") === "true") {
