@@ -11,7 +11,6 @@
 </head>
 <body>
 
-<!-- Top Navigation Bar -->
 <nav class="navbar">
     <div class="nav-inner">
         <a href="#" class="brand" onclick="switchMainView('home'); return false;">
@@ -29,7 +28,6 @@
         </div>
 
         <div class="nav-right">
-            <!-- Applicant Notification Bell (Visible when Applicant is logged in) -->
             <div id="notifWrapper" class="notif-wrapper hidden">
                 <button type="button" id="notifBtn" class="notif-btn" onclick="toggleNotifPanel()" title="Application Notifications">
                     🔔 <span class="notif-text">Updates</span>
@@ -40,7 +38,6 @@
     </div>
 </nav>
 
-<!-- Slide-down Notification Panel -->
 <div id="notifPanel" class="notif-panel hidden">
     <div class="notif-panel-header">
         <div>
@@ -52,10 +49,8 @@
     <div id="notifList" class="notif-list"></div>
 </div>
 
-<!-- ==================== VIEW 1: HOME & PORTAL ==================== -->
 <div id="homeView">
 
-    <!-- Modern Hero Banner with Local Photo & Quote -->
     <header class="hero">
         <div class="hero-grid">
             <div class="hero-content">
@@ -68,7 +63,6 @@
                     <button type="button" class="btn btn-outline-light" onclick="scrollToSection('companiesSection')">Browse Partner Companies</button>
                 </div>
 
-                <!-- Rotating Service Assurance Quote Box -->
                 <div class="quote-box">
                     <div class="quote-top">
                         <span class="quote-tag">💬 JOB R US ASSURANCE</span>
@@ -98,7 +92,6 @@
 
     <main class="container">
 
-        <!-- Admin Active Session Banner (Shown when Admin visits Home) -->
         <section id="adminSessionNotice" class="card session-banner hidden">
             <div class="session-content">
                 <div>
@@ -113,7 +106,6 @@
             </div>
         </section>
 
-        <!-- Public Partner Companies Directory (Visible to Everyone) -->
         <section id="companiesSection" class="section-block">
             <div class="section-header">
                 <div>
@@ -129,10 +121,8 @@
             </div>
         </section>
 
-        <!-- Portal Action Area (Auth Forms OR Applicant Dashboard) -->
         <div id="portalActionArea">
 
-            <!-- Auth Section (Hidden when Applicant or Admin is logged in) -->
             <section id="authSection" class="auth-wrapper">
                 <div class="card auth-card">
                     <div class="auth-header">
@@ -166,7 +156,6 @@
                         <button type="submit" class="btn btn-primary btn-block">Sign In to Applicant Dashboard</button>
                     </form>
 
-                    <!-- Applicant Registration Form (Username + Password Security Meter) -->
                     <form id="registerForm" class="form-stack hidden">
                         <div class="form-group">
                             <label for="regName">Full Name</label>
@@ -195,7 +184,6 @@
                                 </button>
                             </div>
 
-                            <!-- Live Password Strength Indicator -->
                             <div class="strength-box">
                                 <div class="strength-header">
                                     <span>Password Security Level:</span>
@@ -223,7 +211,6 @@
                 </div>
             </section>
 
-            <!-- Applicant Dashboard (Shown only when Applicant is logged in) -->
             <section id="dashboard" class="hidden">
 
                 <div class="card welcome-bar">
@@ -239,7 +226,6 @@
                     </div>
                 </div>
 
-                <!-- Summary Stats -->
                 <div class="stats-grid">
                     <div class="stat-card">
                         <span class="stat-label">Total Applications</span>
@@ -261,7 +247,6 @@
 
                 <div class="dashboard-grid">
 
-                    <!-- Left Column: Profile + Job Application Form -->
                     <div class="left-col">
                         <div class="card">
                             <div class="card-title-row">
@@ -285,7 +270,6 @@
                                     </select>
                                 </div>
 
-                                <!-- Live Company Preview Card when Applicant selects a Company -->
                                 <div id="selectedCompanyPreview" class="company-preview-card hidden"></div>
 
                                 <div class="form-row">
@@ -331,7 +315,6 @@
                         </div>
                     </div>
 
-                    <!-- Right Column: Application Progress & Automated Status Updates -->
                     <div class="right-col">
                         <div class="card">
                             <div class="card-title-row">
@@ -361,7 +344,6 @@
     </main>
 </div>
 
-<!-- ==================== VIEW 2: ABOUT JOB R US ==================== -->
 <div id="aboutView" class="hidden">
     <header class="hero about-hero">
         <div class="hero-inner center-text">
@@ -403,7 +385,6 @@
 
         </div>
 
-        <!-- How It Works Section -->
         <section class="card how-it-works">
             <div class="section-header center-header">
                 <span class="section-eyebrow">SEAMLESS WORKFLOW</span>
@@ -428,12 +409,10 @@
             </div>
         </section>
 
-        <!-- Developer & Engineering Credits Section (At the very last of About) -->
         <section class="card credits-card">
             <div class="credits-badge">PROJECT CREDITS &amp; ENGINEERING</div>
             <h3>Developed &amp; Engineered By</h3>
 
-            <!-- Local Developer Photo -->
             <div class="dev-photo-frame">
                 <img src="Admin Krystelle.jpg" alt="Krystelle D. Paguican - Developer Photo" class="dev-photo">
             </div>
