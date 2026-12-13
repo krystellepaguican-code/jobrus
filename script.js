@@ -1,4 +1,3 @@
-// Replace SUPABASE_ANON_KEY with your active key from gimpzwfwppnhdjxfpgkc
 const SUPABASE_URL = "https://gimpzwfwppnhdjxfpgkc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9TYz63yONQSqWaQ8TmtNfA_WyzZCorw";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -63,7 +62,6 @@ function cycleQuote() {
     document.getElementById("quoteAuthor").textContent = assuranceQuotes[currentQuoteIndex].author;
 }
 
-// ==================== SLOT HELPERS (PER POSITION & TOTAL, NO CAP) ====================
 function normalizePositionSlots(comp) {
     let raw = comp.position_slots;
     if (typeof raw === "string") {
@@ -122,7 +120,6 @@ function renderPositionSlotsHTML(posList) {
     `;
 }
 
-// ==================== NAVIGATION & PAGE VIEWS ====================
 function switchMainView(viewName, targetSectionId = null) {
     const homeView = document.getElementById("homeView");
     const aboutView = document.getElementById("aboutView");
@@ -176,7 +173,6 @@ function showForm(type) {
     document.getElementById("tabRegister").classList.toggle("active", !isLogin);
 }
 
-// ==================== PASSWORD SECURITY METER ====================
 function evaluatePassword(password) {
     const hasLower = /[a-z]/.test(password);
     const hasLength = password.length >= 8;
@@ -242,7 +238,6 @@ function updateRuleItem(elementId, isMet, text) {
     el.textContent = `${isMet ? "✓" : "✗"} ${text}`;
 }
 
-// ==================== PARTNER COMPANIES DIRECTORY ====================
 async function loadCompanies(notify = false) {
     const grid = document.getElementById("publicCompaniesGrid");
 
@@ -539,7 +534,6 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     showDashboard();
 });
 
-// ==================== APPLICANT DASHBOARD & NOTIFICATIONS ====================
 async function showDashboard() {
     const userId = Number(localStorage.getItem("jobCurrentUser"));
     if (!userId) {
@@ -645,12 +639,13 @@ function updateNotificationsUI() {
     list.innerHTML = currentUserApplications.map(app => {
         const isUnread = app.is_read === false;
         return `
-            <div class="notif-item ${isUnread ? "unread" : ""}">
+            <div class="notif-item ${isUnread ? "unread" : ""}" onclick="markSingleNotificationRead(${app.id})" title="${isUnread ? "Click to mark as read" : "Read"}">
                 <div class="notif-item-top">
                     <span class="status-pill ${getStatusClass(app.status)}">${escapeHTML(app.status)}</span>
-                    <span class="notif-time">${isUnread ? "New Update" : escapeHTML(app.date)}</span>
+                    <span class="notif-time">${isUnread ? "New Update • Tap to read" : escapeHTML(app.date)}</span>
                 </div>
-                <p>${escapeHTML(getAutomatedStatusMessage(app.status))}</p>
+                <p><strong>${escapeHTML(app.position)} • ${escapeHTML(app.company)}</strong></p>
+                <p style="margin-top:3px;">${escapeHTML(getAutomatedStatusMessage(app.status))}</p>
             </div>
         `;
     }).join("");
@@ -659,6 +654,25 @@ function updateNotificationsUI() {
 function toggleNotifPanel() {
     const panel = document.getElementById("notifPanel");
     panel.classList.toggle("hidden");
+}
+
+async function markSingleNotificationRead(appId) {
+    const targetApp = currentUserApplications.find(app => app.id === appId);
+    if (!targetApp || targetApp.is_read !== false) return;
+
+    currentUserApplications = currentUserApplications.map(app =>
+        app.id === appId ? { ...app, is_read: true } : app
+    );
+    updateNotificationsUI();
+
+    const { error } = await supabaseClient
+        .from("applications")
+        .update({ is_read: true })
+        .eq("id", appId);
+
+    if (error) {
+        showToast("Could not mark notification as read: " + error.message, "error");
+    }
 }
 
 async function markAllNotificationsRead() {
@@ -680,6 +694,31 @@ async function markAllNotificationsRead() {
     updateNotificationsUI();
     showToast("All notifications marked as read.", "success");
 }
+
+function handleOutsideNotifClose(event) {
+    const panel = document.getElementById("notifPanel");
+    if (!panel || panel.classList.contains("hidden")) return;
+
+    const wrapper = document.getElementById("notifWrapper");
+    const clickedInsidePanel = panel.contains(event.target);
+    const clickedBell = wrapper && wrapper.contains(event.target);
+    const clickedDashNotifBtn = event.target.closest('button[onclick*="toggleNotifPanel"]');
+
+    if (!clickedInsidePanel && !clickedBell && !clickedDashNotifBtn) {
+        panel.classList.add("hidden");
+    }
+}
+
+document.addEventListener("click", handleOutsideNotifClose);
+document.addEventListener("touchstart", handleOutsideNotifClose, { passive: true });
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        const panel = document.getElementById("notifPanel");
+        if (panel && !panel.classList.contains("hidden")) {
+            panel.classList.add("hidden");
+        }
+    }
+});
 
 function updateApplicantStats() {
     document.getElementById("appTotalCount").textContent = currentUserApplications.length;
@@ -791,7 +830,6 @@ function formatDateTime(value) {
     });
 }
 
-// ==================== SUBMIT JOB APPLICATION & DECREMENT POSITION SLOT ====================
 document.getElementById("applicationForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
@@ -892,7 +930,6 @@ document.getElementById("applicationForm").addEventListener("submit", async func
     await showApplications(false);
 });
 
-// ==================== LOGOUT & SESSION RESTORE ====================
 function logout() {
     localStorage.removeItem("jobCurrentUser");
     document.getElementById("dashboard").classList.add("hidden");
