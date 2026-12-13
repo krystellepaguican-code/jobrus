@@ -41,7 +41,6 @@ body {
     display: none !important;
 }
 
-/* ==================== TOP NAVBAR ==================== */
 .navbar {
     background: var(--navy);
     color: #ffffff;
@@ -137,7 +136,6 @@ body {
     flex-shrink: 0;
 }
 
-/* ==================== NOTIFICATION BELL & PANEL ==================== */
 .notif-wrapper {
     position: relative;
 }
@@ -279,7 +277,6 @@ body {
     line-height: 1.45;
 }
 
-/* ==================== HERO & QUOTE SECTION ==================== */
 .hero {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
     color: #ffffff;
@@ -444,7 +441,6 @@ body {
     color: #cbd5e1;
 }
 
-/* ==================== CONTAINER & CARDS ==================== */
 .container {
     max-width: 1220px;
     width: 100%;
@@ -480,7 +476,6 @@ body {
     gap: 10px;
 }
 
-/* ==================== BUTTONS & BADGES ==================== */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -577,7 +572,6 @@ body {
     color: var(--success);
 }
 
-/* ==================== PARTNER COMPANIES DIRECTORY ==================== */
 .section-block {
     margin-bottom: 32px;
 }
@@ -704,6 +698,7 @@ body {
     font-size: 13.5px;
     color: #475569;
     margin-bottom: 14px;
+    text-align: justify;
 }
 
 .position-slot-list {
@@ -770,7 +765,6 @@ body {
     margin-top: auto;
 }
 
-/* ==================== AUTH FORMS & PASSWORD METER ==================== */
 .auth-wrapper {
     max-width: 500px;
     margin: 12px auto;
@@ -979,7 +973,6 @@ textarea {
     text-decoration: underline;
 }
 
-/* ==================== APPLICANT DASHBOARD ==================== */
 .welcome-bar {
     display: flex;
     align-items: center;
@@ -1101,6 +1094,10 @@ textarea {
     font-size: 16px;
     font-weight: 800;
     margin-bottom: 4px;
+}
+
+.preview-body p {
+    text-align: justify;
 }
 
 .preview-status-alert {
@@ -1233,7 +1230,6 @@ textarea {
     font-weight: 700;
 }
 
-/* ==================== ABOUT & CREDITS VIEW ==================== */
 .about-hero {
     padding: 44px 20px;
 }
@@ -1272,6 +1268,7 @@ textarea {
 .about-card-body p {
     font-size: 14px;
     color: #475569;
+    text-align: justify;
 }
 
 .center-header {
@@ -1379,7 +1376,6 @@ textarea {
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
-    text-align: left;
     font-size: 13.5px;
     color: #334155;
     margin-bottom: 18px;
@@ -1387,11 +1383,15 @@ textarea {
 
 .inspiration-box strong {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     color: var(--navy);
+    text-align: center;
 }
 
-/* ==================== EMPTY STATE, FOOTER & TOAST ==================== */
+.inspiration-box p {
+    text-align: justify;
+}
+
 .empty-state {
     text-align: center;
     padding: 28px 16px;
@@ -1435,7 +1435,6 @@ footer {
 .toast.error { background: var(--danger); }
 .toast.info { background: var(--primary); }
 
-/* ==================== RESPONSIVE & MOBILE SINGLE-LINE NAV ==================== */
 @media (max-width: 960px) {
     .hero-grid,
     .dashboard-grid,
